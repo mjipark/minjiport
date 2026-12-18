@@ -6,51 +6,64 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Minji Park — Designer &amp; Storyteller</title>
   <meta name="description" content="Minji Park — designer and storyteller who grew up between Korea and Thailand. Brand, visual design and AI-assisted work.">
-  <link rel="preload" href="fonts/manrope-latin-200-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
 </head>
 
 <body>
 
-  <!-- ============ TOP BAR ============ -->
-  <header class="bar" id="bar">
-    <a href="#top" class="bar__id">
-      <span>Minji Park</span>
-      <span class="bar__muted">Designer &amp; Storyteller</span>
+  <!-- ============ FLOATING UI (LUMA REEF style) ============ -->
+  <div class="ui-top">
+    <a href="#top" class="ui-title">
+      <span class="ui-title__name">Minji Park</span>
+      <span class="pill">Designer &amp; storyteller, between Korea and Thailand</span>
     </a>
-    <p class="bar__clock" aria-label="Local time in Seoul"><span class="bar__muted">Seoul</span> <span id="clock">--:--:--</span></p>
-    <nav class="bar__nav" aria-label="Main">
-      <a href="#work">Work</a>
-      <a href="#about">About</a>
-      <a href="#experience">Experience</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
-
-  <!-- ============ HERO ============ -->
-  <section class="hero" id="top">
-    <canvas class="hero__canvas" id="sky" aria-hidden="true"></canvas>
-    <div class="hero__sun" aria-hidden="true"></div>
-    <div class="hero__horizon" aria-hidden="true"></div>
-
-    <div class="hero__inner">
-      <p class="label">Portfolio — 2026</p>
-      <h1 class="hero__name">MINJI PARK</h1>
+    <div class="ui-buttons">
+      <span class="pill pill--clock" aria-label="Local time in Seoul">Seoul <b id="clock">--:--</b></span>
+      <button class="round" id="helpBtn" aria-expanded="false" aria-controls="helpCard" title="How to explore">?</button>
+      <button class="round" id="motionBtn" aria-pressed="false" title="Pause motion"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="1" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="9" y="1" width="4" height="14" rx="1.5" fill="currentColor"/></svg><span class="sr">Pause motion</span></button>
     </div>
-    <p class="hero__reflect" aria-hidden="true">MINJI PARK</p>
-    <p class="hero__lede">Designer and storyteller who grew up between Korea and Thailand,
-      making visual work that brings people together.</p>
+  </div>
 
-    <a href="#work" class="hero__cue label">Scroll to explore ↓</a>
+  <div class="help pill-card" id="helpCard" hidden>
+    <p class="label">How to explore</p>
+    <ul>
+      <li><b>Hover</b> a jellyfish to meet a project</li>
+      <li><b>Click</b> it to open the project</li>
+      <li><b>Tap</b> the water to release bubbles</li>
+      <li><b>Move</b> your cursor to stir the current</li>
+    </ul>
+  </div>
+
+  <nav class="dock" aria-label="Main">
+    <button class="dock__menu round" id="menuBtn" aria-expanded="false" aria-controls="menuPanel" title="Menu"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect y="1" width="18" height="1.6" rx=".8" fill="currentColor"/><rect y="9.4" width="18" height="1.6" rx=".8" fill="currentColor"/></svg><span class="sr">Menu</span></button>
+    <a href="#top" class="dock__label">
+      <span class="label">Minji Park</span>
+      <em id="dockSection">Aquarium</em>
+    </a>
+    <a href="#work" class="dock__orb" id="dockNext" title="Next section"><span class="sr">Next section</span></a>
+    <div class="dock__panel pill-card" id="menuPanel" hidden>
+      <a href="#top">Aquarium</a><a href="#work">Selected work</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
+    </div>
+  </nav>
+
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
+  <div class="tip pill" id="tip" aria-hidden="true"><span class="label" id="tipCat"></span><b id="tipName"></b></div>
+
+  <!-- ============ HERO / AQUARIUM ============ -->
+  <section class="hero" id="top" data-section="Aquarium">
+    <canvas class="hero__canvas" id="sea" aria-label="Interactive aquarium: each jellyfish is a project"></canvas>
+    <p class="hero__hint label" id="hint">Tap the water to release bubbles · hover a jellyfish</p>
+    <noscript><p class="hero__hint label">Scroll down to see the work</p></noscript>
   </section>
 
   <!-- ============ WORK ============ -->
-  <section class="work" id="work">
+  <section class="work" id="work" data-section="Selected work">
     <div class="work__grid">
 
       <div class="stack" id="stack">
 
-        <article class="card is-open">
+        <article id="p-ohm" class="card is-open">
           <button class="card__head" aria-expanded="true">
             <span>Ohm</span><span class="card__cat">Team Lead / Web / Exhibition</span>
           </button>
@@ -68,7 +81,7 @@
           </div></div>
         </article>
 
-        <article class="card">
+        <article id="p-hug" class="card">
           <button class="card__head" aria-expanded="false">
             <span>H.U.G — Fall 2025</span><span class="card__cat">Social / Print / Merch</span>
           </button>
@@ -84,7 +97,7 @@
           </div></div>
         </article>
 
-        <article class="card">
+        <article id="p-carrot" class="card">
           <button class="card__head" aria-expanded="false">
             <span>Carrot — UX Research</span><span class="card__cat">Research / Surveys / Interviews</span>
           </button>
@@ -98,7 +111,7 @@
           </div></div>
         </article>
 
-        <article class="card">
+        <article id="p-eligere" class="card">
           <button class="card__head" aria-expanded="false">
             <span>ELIGERE</span><span class="card__cat">Story / Stage / AI Media</span>
           </button>
@@ -112,7 +125,7 @@
           </div></div>
         </article>
 
-        <article class="card">
+        <article id="p-luma" class="card">
           <button class="card__head" aria-expanded="false">
             <span>LUMA REEF</span><span class="card__cat">AI / 3D / Web</span>
           </button>
@@ -132,6 +145,7 @@
       </div>
 
       <aside class="focus reveal">
+        <h2 class="sec-title">Selected <em>work</em></h2>
         <p class="label">Areas of focus</p>
         <ul class="focus__list">
           <li>Brand &amp; Visual Design</li>
@@ -141,20 +155,20 @@
           <li>AI Workflows</li>
           <li>Interactive Web</li>
         </ul>
-        <p class="focus__note">Selected work, 2024–2026.<br>Click a project to open it.</p>
+        <p class="focus__note">2024–2026. Click a project, or meet it as a jellyfish in the aquarium above.</p>
       </aside>
 
     </div>
   </section>
 
   <!-- ============ ABOUT ============ -->
-  <section class="about reveal" id="about">
+  <section class="about reveal" id="about" data-section="About">
     <p class="label">About</p>
     <div class="about__grid">
       <img src="images/minji-sticker.png" class="about__img" alt="Cutout portrait sticker of Minji">
       <div>
-        <p class="about__big">I grew up between Thailand and Korea, which taught me to design for people outside my own
-          frame of reference.</p>
+        <p class="about__big">I grew up between Thailand and Korea, which taught me to design for people <em>outside my own
+          frame of reference.</em></p>
         <p class="about__body">I'm a senior at Sogang University double-majoring in Art &amp; Technology and Computer
           Science. I started in design, picked up data and AI along the way, and now use both to tell visual stories that
           reach people. I'd rather ship visible progress with a team than disappear until something's "final."</p>
@@ -167,7 +181,7 @@
   </section>
 
   <!-- ============ EXPERIENCE ============ -->
-  <section class="exp reveal" id="experience">
+  <section class="exp reveal" id="experience" data-section="Experience">
     <p class="label">Experience</p>
     <ol class="exp__list">
       <li>
@@ -212,10 +226,10 @@
   </section>
 
   <!-- ============ CONTACT ============ -->
-  <section class="contact" id="contact">
+  <section class="contact" id="contact" data-section="Contact">
     <div class="contact__inner reveal">
       <p class="label">Contact</p>
-      <h2 class="contact__big">Let's make something<br>that travels.</h2>
+      <h2 class="contact__big">Let's make something<br>that <em>travels.</em></h2>
       <p class="contact__sub">Open to brand, marketing and design internships.</p>
       <a class="contact__mail" href="mailto:mj.minjipark@gmail.com">mj.minjipark@gmail.com ↗</a>
       <p class="contact__links">
