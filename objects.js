@@ -247,7 +247,9 @@ function onVisible(el, cb){
       const tag = tags[i];
       if (tag) {
         sp.set(it.position.x, it.position.y - 1.12 * it.scale.x, it.position.z - 0.6).project(camera);
-        tag.style.transform = `translate(${(sp.x * 0.5 + 0.5) * canvas.clientWidth}px, ${(-sp.y * 0.5 + 0.5) * canvas.clientHeight}px) translate(-50%, 0)`;
+        const half = tag.offsetWidth / 2 + 8, cw = canvas.clientWidth;
+        const tx = Math.min(cw - half, Math.max(half, (sp.x * 0.5 + 0.5) * cw));   // keep the tag on screen
+        tag.style.transform = `translate(${tx}px, ${(-sp.y * 0.5 + 0.5) * canvas.clientHeight}px) translate(-50%, 0)`;
         tag.classList.add("is-placed");
         tag.classList.toggle("is-hot", it === hovered);
       }
