@@ -31,6 +31,7 @@
   <!-- Hovering the play button pulls it in magnetically and fades in TV static
        over the hero (after the HELP. prototype). Clicking it plays: jumps to Work. -->
   <section class="hero" id="top">
+    <canvas class="hero__fish" id="fish" aria-hidden="true"></canvas>
     <canvas class="hero__static" id="static" aria-hidden="true"></canvas>
 
     <div class="hero__inner">
@@ -44,6 +45,35 @@
     </div>
 
     <a href="#work" class="hero__cue label" data-magnetic="0.3">Scroll to explore ↓</a>
+  </section>
+
+  <!-- ============ ANATOMY (annotated object) ============ -->
+  <section class="anatomy" id="anatomy" aria-labelledby="anatomyTitle">
+    <div class="anatomy__head">
+      <p class="label">Fig. 01</p>
+      <h2 class="anatomy__title" id="anatomyTitle">Anatomy of a designer</h2>
+      <p class="anatomy__note label">Drag to turn it</p>
+    </div>
+    <div class="anatomy__stage" id="anatomyStage">
+      <canvas id="island" aria-label="A floating island annotated with Minji's four strengths"></canvas>
+      <svg class="anatomy__lines" id="anatomyLines" aria-hidden="true"></svg>
+      <div class="callout" data-anchor="0" style="--x:4%;--y:10%">
+        <p class="callout__tag">01 / Story</p>
+        <p class="callout__body">Storytelling across stage, web and print. <span>ELIGERE · Ohm</span></p>
+      </div>
+      <div class="callout" data-anchor="1" style="--x:70%;--y:14%">
+        <p class="callout__tag">02 / Visual</p>
+        <p class="callout__body">Brand and visual design. <span>Photoshop · GTQ · H.U.G</span></p>
+      </div>
+      <div class="callout" data-anchor="2" style="--x:4%;--y:68%">
+        <p class="callout__tag">03 / People</p>
+        <p class="callout__body">Korean, Thai, English. <span>216 volunteer hours</span></p>
+      </div>
+      <div class="callout" data-anchor="3" style="--x:70%;--y:72%">
+        <p class="callout__tag">04 / Data &amp; AI</p>
+        <p class="callout__body">AI workflows and research. <span>Claude · Python · UX research</span></p>
+      </div>
+    </div>
   </section>
 
   <!-- ============ WORK ============ -->
@@ -233,6 +263,7 @@
   </section>
 
   <script type="module" src="site.js"></script>
+  <script type="module" src="objects.js"></script>
 </body>
 
 </html>
