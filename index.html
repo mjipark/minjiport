@@ -4,411 +4,233 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>hi, i'm minji :)</title>
-  <meta name="description" content="Minji Park — designer and storyteller working across brand, visual design and data. Korean, Thai and English.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,900;1,9..144,600;1,9..144,900&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <title>Minji Park — Designer &amp; Storyteller</title>
+  <meta name="description" content="Minji Park — designer and storyteller who grew up between Korea and Thailand. Brand, visual design and AI-assisted work.">
+  <link rel="preload" href="fonts/manrope-latin-200-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
 </head>
 
 <body>
 
-  <!-- grain overlay -->
-  <div class="grain" aria-hidden="true"></div>
-
-  <!-- ============ NAV ============ -->
-  <header class="nav">
-    <div class="nav__left">
-      <a href="#top" class="nav__mark" id="navMark" aria-label="Open menu" aria-expanded="false"
-        aria-controls="mobileDrawer">
-        MJ<span class="dot">.</span>
-      </a>
-      <nav class="nav__links">
-        <a href="#background"><span class="nav__label">Background</span></a>
-        <a href="#work"><span class="nav__label">Work</span></a>
-        <a href="#experience"><span class="nav__label">Experience</span></a>
-        <a href="#skills"><span class="nav__label">Skills</span></a>
-        <a href="hobbies.html"><span class="nav__label">Hobbies</span></a>
-        <a href="#contact"><span class="nav__label">Contact</span></a>
-      </nav>
-    </div>
-    <a href="#contact" class="nav__cta">Let's talk →</a>
-  </header>
-
-  <!-- ============ MOBILE DRAWER ============ -->
-  <div class="mobile-drawer__overlay" id="mobileDrawerOverlay"></div>
-  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
-    <button class="mobile-drawer__close" id="mobileDrawerClose" aria-label="Close menu">✕</button>
-    <nav class="mobile-drawer__links">
-      <a href="#background">Background</a>
+  <!-- ============ TOP BAR ============ -->
+  <header class="bar" id="bar">
+    <a href="#top" class="bar__id">
+      <span>Minji Park</span>
+      <span class="bar__muted">Designer &amp; Storyteller</span>
+    </a>
+    <p class="bar__clock" aria-label="Local time in Seoul"><span class="bar__muted">Seoul</span> <span id="clock">--:--:--</span></p>
+    <nav class="bar__nav" aria-label="Main">
       <a href="#work">Work</a>
+      <a href="#about">About</a>
       <a href="#experience">Experience</a>
-      <a href="#skills">Skills</a>
-      <a href="hobbies.html">Hobbies</a>
       <a href="#contact">Contact</a>
     </nav>
-    <a href="#contact" class="mobile-drawer__cta">Let's talk →</a>
-  </div>
+  </header>
 
-  <!-- ============ HERO / BACKGROUND ============ -->
-  <!-- .hero-flip is a taller wrapper that keeps .hero
-       pinned (position:sticky) while you scroll through
-       it, driving a parallax drift/scale/fade on the
-       intro content (initHeroParallax in script.js)
-       before the Background section scrolls up
-       underneath. Desktop only — see the
-       max-width:760px override below and the same
-       check in script.js. -->
-  <div class="hero-flip" id="heroFlip">
-    <section class="hero" id="top">
-      <span class="hero__watermark" aria-hidden="true">MJ</span>
-      <div class="hero__intro">
-        <p class="hero__eyebrow">Hello, I'm</p>
-        <h1 class="hero__name">Minji Park</h1>
-        <p class="hero__tagline">Designer and storyteller who grew up between Korea and Thailand, with
-          a passion for<br>
-          <em>building things that spark joy</em> and bring people together.
-        </p>
-        <p class="hero__scroll-cue" aria-hidden="true">Scroll ↓</p>
-      </div>
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top">
+    <canvas class="hero__canvas" id="sky" aria-hidden="true"></canvas>
+    <div class="hero__sun" aria-hidden="true"></div>
+    <div class="hero__horizon" aria-hidden="true"></div>
 
-      <div class="hero__ticker" aria-hidden="true">
-        <div class="hero__ticker-track">
-          <span>Minji Park</span><span>•</span><span>Design + Storytelling</span><span>•</span><span>Sogang University</span><span>•</span><span>Minji Park</span><span>•</span><span>Design + Storytelling</span><span>•</span><span>Sogang University</span><span>•</span>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ============ STATEMENT ============ -->
-  <section class="statement surface-light reveal" id="statement">
-    <p class="statement__text">Minji designs and builds digital products around
-      <em>one loud idea</em> at a time.
-    </p>
-  </section>
-
-  <!-- ============ BACKGROUND ============ -->
-  <section class="background reveal" id="background">
-    <div class="section-head">
-      <p class="section-head__num" style="--accent:var(--violet)">01</p>
-      <h2 class="section-head__title">Background</h2>
-      <p class="section-head__note">A little about me →</p>
+    <div class="hero__inner">
+      <p class="label">Portfolio — 2026</p>
+      <h1 class="hero__name">MINJI PARK</h1>
     </div>
+    <p class="hero__reflect" aria-hidden="true">MINJI PARK</p>
+    <p class="hero__lede">Designer and storyteller who grew up between Korea and Thailand,
+      making visual work that brings people together.</p>
 
-    <div class="background__content">
-      <div class="background__minji" id="backgroundMinji">
-        <img src="images/minji-sticker.png" class="background__minji-img" alt="Cutout portrait sticker of Minji">
-        <span class="background__minji-tape background__minji-tape--l" aria-hidden="true"></span>
-        <span class="background__minji-tape background__minji-tape--r" aria-hidden="true"></span>
-      </div>
-
-      <p class="background__bio">
-        Hi! I'm Minji Park, a senior double-majoring in Art & Technology and Computer Science at Sogang University,
-        working at the intersection of design and communication — I started in design, picked up data and AI along
-        the way, and now use both to tell visual stories that reach people. Growing up between Thailand and Korea taught me
-        to design for people outside my own frame of reference, and I'd rather ship visible progress with a team than
-        disappear until something's "final." Outside of that, I'm usually running, or getting coffee with friends.
-      </p>
-    </div>
+    <a href="#work" class="hero__cue label">Scroll to explore ↓</a>
   </section>
 
   <!-- ============ WORK ============ -->
-  <section class="work surface-light reveal" id="work">
-    <div class="section-head">
-      <p class="section-head__num" style="--accent:var(--coral-text)">02</p>
-      <h2 class="section-head__title">Selected&nbsp;Work</h2>
-      <p class="section-head__note">Hover a row to preview →</p>
-    </div>
+  <section class="work" id="work">
+    <div class="work__grid">
 
-    <div class="work__layout">
-      <aside class="work__pin" aria-hidden="true">
-        <span class="work__pin-dots"></span>
-        <p class="work__pin-spine">Selected&nbsp;Work</p>
-        <p class="work__pin-mark">MJ<span class="dot">.</span></p>
+      <div class="stack" id="stack">
+
+        <article class="card is-open">
+          <button class="card__head" aria-expanded="true">
+            <span>Ohm</span><span class="card__cat">Team Lead / Web / Exhibition</span>
+          </button>
+          <div class="card__body"><div class="card__inner">
+            <div class="card__media"><img src="images/work/ohm.jpg" alt="Ohm exhibition poster: a meditating figure on rippling water beneath the character 唵"></div>
+            <div class="card__text">
+              <p>A meditation-themed interactive website I led as team leader, exhibited at the Art &amp; Technology
+                Conference (ATC). Two spaces: a watercolor gallery of the team's work and a place where visitors make a wish.</p>
+              <p class="card__links">
+                <a href="https://ohm-official.figma.site/" target="_blank" rel="noopener">Project ↗</a>
+                <a href="https://www.2025atc.com/work/art012?from=gallery" target="_blank" rel="noopener">ATC page ↗</a>
+                <a href="project-2.html">Case study →</a>
+              </p>
+            </div>
+          </div></div>
+        </article>
+
+        <article class="card">
+          <button class="card__head" aria-expanded="false">
+            <span>H.U.G — Fall 2025</span><span class="card__cat">Social / Print / Merch</span>
+          </button>
+          <div class="card__body"><div class="card__inner">
+            <div class="card__media card__media--duo">
+              <img src="images/work/hug-banner.jpg" alt="H.U.G 2025 Fall Instagram banner with an autumn persimmon tree and hanok">
+              <img src="images/work/hug-sticker.png" alt="H.U.G Korea Club sticker design with the Seoul skyline" class="card__sticker">
+            </div>
+            <div class="card__text">
+              <p>As PR Department Head of Sogang's largest exchange-student club, I led the PR team: Instagram content
+                plan, posting schedule and design style, plus promotional materials for events and recruitment.</p>
+            </div>
+          </div></div>
+        </article>
+
+        <article class="card">
+          <button class="card__head" aria-expanded="false">
+            <span>Carrot — UX Research</span><span class="card__cat">Research / Surveys / Interviews</span>
+          </button>
+          <div class="card__body"><div class="card__inner">
+            <div class="card__media card__cover card__cover--carrot"><span>당근</span><small>Where does the app feel complex?</small></div>
+            <div class="card__text">
+              <p>An HCI class study on Carrot (당근마켓)'s usability — offline and online surveys plus user interviews to map
+                where the app feels complex.</p>
+              <p class="card__links"><a href="project-4.html">Case study →</a></p>
+            </div>
+          </div></div>
+        </article>
+
+        <article class="card">
+          <button class="card__head" aria-expanded="false">
+            <span>ELIGERE</span><span class="card__cat">Story / Stage / AI Media</span>
+          </button>
+          <div class="card__body"><div class="card__inner">
+            <div class="card__media card__cover card__cover--eligere"><span>ELIGERE</span><small>2050 · an AI diplomat's choice</small></div>
+            <div class="card__text">
+              <p>An original AI-themed stage play about an AI diplomat's choice — story planning, acting and set design,
+                staged with AI-generated music and visuals.</p>
+              <p class="card__links"><a href="project-5.html">Case study →</a></p>
+            </div>
+          </div></div>
+        </article>
+
+        <article class="card">
+          <button class="card__head" aria-expanded="false">
+            <span>LUMA REEF</span><span class="card__cat">AI / 3D / Web</span>
+          </button>
+          <div class="card__body"><div class="card__inner">
+            <div class="card__media card__cover card__cover--luma"><span>LUMA REEF</span><small>An AI-driven cognitive sanctuary</small><i class="cube" aria-hidden="true"></i></div>
+            <div class="card__text">
+              <p>A journaling app that turns your entries into a living underwater reef — corals bloom and the water's
+                mood shifts with real-time sentiment analysis powered by the Claude API.</p>
+              <p class="card__links">
+                <a href="https://lumareef.vercel.app/" target="_blank" rel="noopener">Live ↗</a>
+                <a href="project-1.html">Case study →</a>
+              </p>
+            </div>
+          </div></div>
+        </article>
+
+      </div>
+
+      <aside class="focus reveal">
+        <p class="label">Areas of focus</p>
+        <ul class="focus__list">
+          <li>Brand &amp; Visual Design</li>
+          <li>Social Content</li>
+          <li>Storytelling</li>
+          <li>UX Research</li>
+          <li>AI Workflows</li>
+          <li>Interactive Web</li>
+        </ul>
+        <p class="focus__note">Selected work, 2024–2026.<br>Click a project to open it.</p>
       </aside>
 
-      <ul class="work__list">
-        <li class="work__row" style="view-transition-name:project-2" data-preview="images/work-2.svg">
-          <a class="work__row-main" href="project-2.html">
-            <div class="work__row-head">
-              <span class="work__index">01</span>
-              <span class="work__thumb"><img src="images/work-2.svg" alt="" aria-hidden="true"></span>
-              <h3 class="work__title">Ohm — ATC Exhibition</h3>
-            </div>
-            <p class="work__desc">A meditation-themed interactive website I led as team leader, exhibited at the Art &amp; Technology
-              Conference.</p>
-          </a>
-          <div class="work__row-meta">
-            <div class="work__tags">
-              <span>Team Leader</span><span>Figma</span><span>Photoshop</span><span>Premiere Pro</span>
-            </div>
-            <div class="work__links">
-              <a href="https://ohm-official.figma.site/" target="_blank" rel="noopener">Project ↗</a>
-              <a href="https://www.2025atc.com/work/art012?from=gallery" target="_blank" rel="noopener">ATC Site ↗</a>
-            </div>
-          </div>
-        </li>
+    </div>
+  </section>
 
-        <li class="work__row" style="view-transition-name:project-4" data-preview="images/work-4.svg">
-          <a class="work__row-main" href="project-4.html">
-            <div class="work__row-head">
-              <span class="work__index">02</span>
-              <span class="work__thumb"><img src="images/work-4.svg" alt="" aria-hidden="true"></span>
-              <h3 class="work__title">Carrot — UX Research</h3>
-            </div>
-            <p class="work__desc">An HCI class study on Carrot (당근마켓)'s usability — offline and online surveys plus
-              user interviews to map where the app feels complex.
-            </p>
-          </a>
-          <div class="work__row-meta">
-            <div class="work__tags">
-              <span>UX Research</span><span>Survey Design</span><span>User Interviews</span>
-            </div>
-          </div>
-        </li>
-
-        <li class="work__row" style="view-transition-name:project-5" data-preview="images/work-5.svg">
-          <a class="work__row-main" href="project-5.html">
-            <div class="work__row-head">
-              <span class="work__index">03</span>
-              <span class="work__thumb"><img src="images/work-5.svg" alt="" aria-hidden="true"></span>
-              <h3 class="work__title">ELIGERE</h3>
-            </div>
-            <p class="work__desc">An original AI-themed stage play about an AI diplomat's choice — story planning,
-              acting, and set design, staged with AI-generated music and visuals.
-            </p>
-          </a>
-          <div class="work__row-meta">
-            <div class="work__tags">
-              <span>Live Performance</span><span>Set Design</span><span>AI-Generated Media</span>
-            </div>
-          </div>
-        </li>
-
-
-        <li class="work__row" style="view-transition-name:project-1" data-preview="images/work-1.svg">
-          <a class="work__row-main" href="project-1.html">
-            <div class="work__row-head">
-              <span class="work__index">04</span>
-              <span class="work__thumb"><img src="images/work-1.svg" alt="" aria-hidden="true"></span>
-              <h3 class="work__title">LUMA REEF</h3>
-            </div>
-            <p class="work__desc">A journaling app that reimagines your entries as a living underwater reef — corals
-              bloom and the water's mood shifts based on real-time sentiment analysis powered by the Claude API.</p>
-          </a>
-          <div class="work__row-meta">
-            <div class="work__tags">
-              <span>Three.js</span><span>Claude API</span><span>Sentiment Analysis</span>
-            </div>
-            <div class="work__links">
-              <a href="https://lumareef.vercel.app/" target="_blank" rel="noopener">Live ↗</a>
-                          </div>
-          </div>
-        </li>
-
-        <li class="work__row" style="view-transition-name:project-3" data-preview="images/work-3.svg">
-          <a class="work__row-main" href="project-3.html">
-            <div class="work__row-head">
-              <span class="work__index">05</span>
-              <span class="work__thumb"><img src="images/work-3.svg" alt="" aria-hidden="true"></span>
-              <h3 class="work__title">Floating Market Simulator</h3>
-            </div>
-            <p class="work__desc">A personal experiment in scroll-driven storytelling and WebGL-flavored transitions.
-            </p>
-          </a>
-          <div class="work__row-meta">
-            <div class="work__tags">
-              <span>Three.js</span><span>Vite</span><span>CSS</span>
-            </div>
-          </div>
-        </li>
-
-        <!-- duplicate a <li class="work__row"> block above to add a 6th project -->
-
-      </ul>
+  <!-- ============ ABOUT ============ -->
+  <section class="about reveal" id="about">
+    <p class="label">About</p>
+    <div class="about__grid">
+      <img src="images/minji-sticker.png" class="about__img" alt="Cutout portrait sticker of Minji">
+      <div>
+        <p class="about__big">I grew up between Thailand and Korea, which taught me to design for people outside my own
+          frame of reference.</p>
+        <p class="about__body">I'm a senior at Sogang University double-majoring in Art &amp; Technology and Computer
+          Science. I started in design, picked up data and AI along the way, and now use both to tell visual stories that
+          reach people. I'd rather ship visible progress with a team than disappear until something's "final."</p>
+        <ul class="chips">
+          <li>Korean — Native</li><li>Thai — Native</li><li>English — Fluent</li>
+          <li>Adobe Certified (Photoshop)</li><li>GTQ Level 1</li><li>TOEIC 880</li>
+        </ul>
+      </div>
     </div>
   </section>
 
   <!-- ============ EXPERIENCE ============ -->
-  <section class="experience reveal" id="experience">
-    <div class="section-head">
-      <p class="section-head__num" style="--accent:var(--lime)">03</p>
-      <h2 class="section-head__title">Experience</h2>
-    </div>
-
-    <ol class="experience__list">
-
-      <li class="experience__item experience__item--coral">
-        <div class="experience__dates">Feb 2026 — Dec 2026</div>
-        <div class="experience__body">
-          <h3>Administrative Assistant <span>@ Sogang University MOT</span></h3>
-          <ul>
-            <li>Answered inquiries from applicants and students, explaining how the MOT and AX contract-based programs
-              differ.</li>
-            <li>Led the organization of semester-opening events from planning through execution, and helped run
-              admissions interview days and graduation ceremonies.</li>
-            <li>Helped a professor adopt AI: built reusable Claude skills together and a Claude Project he and his
-              students use for startup consulting.</li>
-            <li>Managed website content in Wizard7 CMS, using AI to speed up HTML edits.</li>
-          </ul>
-          <div class="experience__tags"><span>Communication</span><span>Event Planning</span><span>AI Workflows</span>
-          </div>
+  <section class="exp reveal" id="experience">
+    <p class="label">Experience</p>
+    <ol class="exp__list">
+      <li>
+        <p class="exp__when">Feb — Dec 2026</p>
+        <div>
+          <h3>Administrative Assistant <span>Sogang University, Graduate School of MOT</span></h3>
+          <p>Answered inquiries from applicants and students, helped run admissions interviews, graduation and
+            orientations, managed website content, and helped a professor build AI into his daily work with Claude
+            skills and a Claude Project for startup consulting.</p>
         </div>
       </li>
-
-      <li class="experience__item experience__item--violet">
-        <div class="experience__dates">Aug 2025 — Jan 2026</div>
-        <div class="experience__body">
-          <h3>PR Department Head <span>@ Sogang H.U.G</span></h3>
-          <ul>
-            <li>Led the PR team, setting the Instagram content plan, posting schedule and design style, and designed
-              promotional materials for events and recruitment.</li>
-            <li>Ran front-table check-in, document verification, and welcome logistics for NTU Exchange Club's Korea
-              visit (Jan 2026), including co-planning cultural-exchange games and icebreakers.</li>
-            <li>Helped run OIA's semester-opening orientation for incoming exchange students (Fall 2025 &amp; Fall
-              2026), from event setup to welcoming new arrivals.</li>
-            <li>Accumulated 216 volunteer hours (Sept 2024 – present) with Sogang's largest exchange &amp; volunteer
-              club.</li>
-            <li>Now active as a general member, helping exchange students settle into campus life in Korea.</li>
-          </ul>
-          <div class="experience__tags"><span>Social Media</span><span>Graphic Design</span><span>Community</span></div>
+      <li>
+        <p class="exp__when">Aug 2025 — Jan 2026</p>
+        <div>
+          <h3>PR Department Head <span>H.U.G, Sogang University</span></h3>
+          <p>Led the PR team and the club's Instagram — content plan, posting schedule and design style. Ran check-in and
+            welcome logistics for NTU Exchange Club's Korea visit and helped run OIA orientation for incoming exchange
+            students.</p>
         </div>
       </li>
-
-      <li class="experience__item experience__item--lime">
-        <div class="experience__dates">Mar 2025 — Jan 2026</div>
-        <div class="experience__body">
-          <h3>Research Team Member <span>@ Sogang S.A.F.E</span></h3>
-          <ul>
-            <li>Conducted equity valuation, macroeconomic research, and company/news analysis across two semesters.</li>
-            <li>Delivered regular presentations and written reports on research findings.</li>
-            <li>Produced card-news content translating complex research into accessible visual summaries.</li>
-          </ul>
-          <div class="experience__tags"><span>Equity Research</span><span>Macroeconomics</span><span>Content
-              Creation</span></div>
+      <li>
+        <p class="exp__when">Sep 2024 — Now</p>
+        <div>
+          <h3>Member <span>H.U.G, Sogang University</span></h3>
+          <p>216 volunteer hours helping exchange students settle into Sogang and life in Korea.</p>
         </div>
       </li>
-
-      <li class="experience__item experience__item--coral">
-        <div class="experience__dates">Mar 2024 — Jun 2024</div>
-        <div class="experience__body">
-          <h3>Community Service Volunteer <span>@ Sogang University</span></h3>
-          <ul>
-            <li>Completed 30 hours of community service across seven Seoul-based organizations for a university
-              service course, including blood donation, elderly meal prep and delivery, and wetland cleanup with the
-              Nanji Stream Ecological Learning Center.</li>
-            <li>Designed and helped produce DIY napkin-art canvas kits for a disability-awareness workshop with Milal
-              Welfare Foundation.</li>
-            <li>Sanitized and organized toys and ran childcare-support activities at a Seodaemun-gu infant care
-              center.</li>
-          </ul>
-          <div class="experience__tags"><span>Community Service</span><span>Elderly Care</span><span>Accessibility
-            </span></div>
+      <li>
+        <p class="exp__when">Mar 2025 — Jan 2026</p>
+        <div>
+          <h3>Research Team Member <span>S.A.F.E, Sogang University</span></h3>
+          <p>Equity, macroeconomic and company research presented in regular reports, plus card-news content turning
+            research into visual summaries.</p>
         </div>
       </li>
-
-      <!-- duplicate an <li class="experience__item"> block above to add another role -->
-
     </ol>
-  </section>
 
-  <!-- ============ SKILLS ============ -->
-  <section class="skills surface-light reveal" id="skills">
-    <div class="section-head">
-      <p class="section-head__num" style="--accent:var(--coral)">04</p>
-      <h2 class="section-head__title">Skills</h2>
-    </div>
-
-    <div class="skills__grid">
-      <div class="skills__cat skills__cat--violet">
-        <div class="skills__cat__head">
-          <span class="skills__icon skills__icon--circle" aria-hidden="true"></span>
-          <h3>Design &amp; Content</h3>
-        </div>
-        <div class="skills__tags">
-          <span>Photoshop</span><span>Premiere Pro</span><span>Figma</span><span>Illustrator</span>
-          <span>Canva</span><span>Notion</span><span>Excel</span>
-          <span>PowerPoint</span><span>Word</span>
-        </div>
-      </div>
-
-      <div class="skills__cat skills__cat--ink">
-        <div class="skills__cat__head">
-          <span class="skills__icon skills__icon--rounded" aria-hidden="true"></span>
-          <h3>Spoken Languages</h3>
-        </div>
-        <div class="skills__tags">
-          <span>Korean — Native</span><span>Thai — Native</span><span>English — Fluent</span>
-        </div>
-      </div>
-
-      <div class="skills__cat skills__cat--coral">
-        <div class="skills__cat__head">
-          <span class="skills__icon skills__icon--circle" aria-hidden="true"></span>
-          <h3>Licenses &amp; Certificates</h3>
-        </div>
-        <div class="skills__tags">
-          <span>ACP (Photoshop) — 2026</span><span>GTQ 1급 — 2026</span><span>TOEIC 880 — 2026</span>
-        </div>
-      </div>
-
-      <div class="skills__cat skills__cat--lime">
-        <div class="skills__cat__head">
-          <span class="skills__icon skills__icon--diamond" aria-hidden="true"></span>
-          <h3>AI, ML &amp; Data</h3>
-        </div>
-        <div class="skills__tags">
-          <span>PyTorch</span><span>TensorFlow</span><span>scikit-learn</span>
-          <span>Pandas</span><span>Claude API</span>
-        </div>
-      </div>
-
-
-      <div class="skills__cat skills__cat--coral">
-        <div class="skills__cat__head">
-          <span class="skills__icon skills__icon--tri" aria-hidden="true"></span>
-          <h3>Programming Languages</h3>
-        </div>
-        <div class="skills__tags">
-          <span>Python</span><span>C</span><span>JavaScript</span>
-        </div>
-      </div>
-
+    <div class="tools">
+      <p class="label">Tools</p>
+      <p>Photoshop · Premiere Pro · Figma · Illustrator · Canva · Notion · Excel · Claude · Python · JavaScript · Three.js</p>
     </div>
   </section>
 
   <!-- ============ CONTACT ============ -->
-  <section class="contact surface-bold reveal" id="contact">
-    <div class="section-head">
-      <p class="section-head__num" style="--accent:var(--violet)">05</p>
-      <h2 class="section-head__title">Contact</h2>
-    </div>
-
-    <h3 class="contact__cta">You want?<br>You do.</h3>
-    <p class="contact__sub">Open to brand, marketing and design internships — and everything weird in between.</p>
-
-    <a class="contact__email" href="mailto:mj.minjipark@gmail.com">mj.minjipark@gmail.com ↗</a>
-
-    <div class="contact__row">
-      <div class="contact__links">
+  <section class="contact" id="contact">
+    <div class="contact__inner reveal">
+      <p class="label">Contact</p>
+      <h2 class="contact__big">Let's make something<br>that travels.</h2>
+      <p class="contact__sub">Open to brand, marketing and design internships.</p>
+      <a class="contact__mail" href="mailto:mj.minjipark@gmail.com">mj.minjipark@gmail.com ↗</a>
+      <p class="contact__links">
         <a href="https://linkedin.com/in/minjipark-profile" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://www.instagram.com/mmm.mj_/" target="_blank" rel="noopener">Instagram</a>
-
-      </div>
-      <a class="contact__resume" href="resume.pdf" download>Download Résumé ↓</a>
+        <a href="hobbies.html">Hobbies</a>
+      </p>
     </div>
+    <footer class="foot label">
+      <span>© <span id="year"></span> Minji Park</span>
+      <a href="#top">Back to top ↑</a>
+    </footer>
   </section>
 
-  <footer class="footer">
-    <div class="marquee-line marquee-line--reverse marquee-line--violet" aria-hidden="true"></div>
-    <a href="#top" class="footer__top">Back to top ↑</a>
-    <p class="footer__copy">© <span id="year"></span> Minji Park. All rights reserved. · Seoul, South Korea</p>
-  </footer>
-
-  <script src="script.js"></script>
+  <script type="module" src="site.js"></script>
 </body>
 
 </html>
