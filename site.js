@@ -37,7 +37,7 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 // ---------- 2b. top bar colour: white over the sky, ink over paper ----------
 (function barTone(){
   const bar = document.getElementById("bar");
-  const hero = document.querySelector(".hero");
+  const hero = document.querySelector(".hero, .recipe");
   const contact = document.querySelector(".contact");
   if (!bar) return;
   const probe = 40; // px from the top, about where the bar text sits

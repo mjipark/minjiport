@@ -8,6 +8,7 @@
   <meta name="description" content="Minji Park — designer and storyteller who grew up between Korea and Thailand. Brand, visual design and AI-assisted work.">
   <link rel="preload" href="fonts/manrope-latin-200-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="recipe.css">
 </head>
 
 <body>
@@ -27,63 +28,120 @@
     </nav>
   </header>
 
-  <!-- ============ HERO ============ -->
-  <!-- Minji in the middle, surrounded by 3D objects of things she likes
-       (after the "objects around a person" portfolio reference). Objects
-       sit on white plates with small tags, in monotone greys; hovering one
-       pulls it toward the cursor and lifts it. -->
-  <section class="hero" id="top">
-    <canvas class="hero__things" id="things" aria-hidden="true"></canvas>
+  <!-- ============ THE RECIPE ============ -->
+  <!-- Minji described as a cookie recipe. One tall section with a sticky stage:
+       scrolling drives each step (egg, flour, sugar, chocolate, oven) into the bowl,
+       and the finished cookie breaks open on touch to show her name and contact.
+       Renders: AI product renders cut out of white; motion: recipe.js. -->
+  <section class="recipe" id="top" aria-label="A recipe for Minji">
+    <div class="recipe__stage" id="stage">
+      <canvas class="recipe__fx" id="fx" aria-hidden="true"></canvas>
 
-    <div class="hero__top">
-      <p class="label">Portfolio — 2026</p>
-      <h1 class="hero__name">MINJI PARK<span class="dot">.</span></h1>
+      <!-- objects (positioned by recipe.js) -->
+      <div class="obj obj--bowltop" data-obj="bowlTop">
+        <div class="bowl__inner" data-magnetic="0.08">
+          <img src="images/recipe/bowl-top.png" alt="">
+          <p class="bowl__title">How to bake<br>a Minji</p>
+        </div>
+      </div>
+      <img class="obj" data-obj="bowlSide" src="images/recipe/bowl-side.png" alt="">
+      <img class="obj" data-obj="dough" src="images/recipe/dough.png" alt="">
+      <img class="obj" data-obj="egg" src="images/recipe/egg.png" alt="">
+      <img class="obj" data-obj="eggCracked" src="images/recipe/egg-cracked.png" alt="">
+      <div class="obj obj--flour" data-obj="flour"><img src="images/recipe/flour.png" alt=""></div>
+      <img class="obj" data-obj="sugar" src="images/recipe/sugar.png" alt="">
+      <img class="obj" data-obj="choc" src="images/recipe/chocolate.png" alt="">
+      <!-- the bowl's front wall, drawn over falling ingredients so they drop *into* it -->
+      <img class="obj obj--front" data-obj="bowlFront" src="images/recipe/bowl-side.png" alt="">
+      <img class="obj" data-obj="oven" src="images/recipe/oven.png" alt="">
+
+      <!-- the finished cookie: two halves that break apart on touch -->
+      <div class="obj cookie" data-obj="cookie">
+        <div class="cookie__reveal" id="reveal" aria-live="polite">
+          <p class="label">Fresh out of the oven</p>
+          <h1 class="cookie__name">MINJI PARK<span class="dot">.</span></h1>
+          <p class="cookie__line">Designer &amp; storyteller between Korea and Thailand. Open to brand and communication roles.</p>
+          <p class="cookie__links">
+            <a href="mailto:mj.minjipark@gmail.com" data-magnetic="0.25">Email</a>
+            <a href="https://linkedin.com/in/minjipark-profile" target="_blank" rel="noopener" data-magnetic="0.25">LinkedIn ↗</a>
+            <a href="#work" data-magnetic="0.25">See the work ↓</a>
+          </p>
+        </div>
+        <canvas class="cookie__half" id="halfL" aria-hidden="true"></canvas>
+        <canvas class="cookie__half" id="halfR" aria-hidden="true"></canvas>
+        <button class="cookie__hit" id="breakBtn" aria-controls="reveal" aria-expanded="false">
+          <span class="sr-only">Break the cookie to meet Minji</span>
+        </button>
+      </div>
+
+      <!-- hero: the recipe card (bottom right in the sketch) -->
+      <aside class="rcard rcard--hero" data-step="hero">
+        <p class="label">Recipe No. 01 — Portfolio 2026</p>
+        <h2 class="rcard__title">Ingredients</h2>
+        <ul class="ingr">
+          <li><span>1</span> egg <em>Korea ⇄ Thailand</em></li>
+          <li><span>2 cups</span> flour <em>Art &amp; Tech + CS</em></li>
+          <li><span>1 spoon</span> sugar <em>design</em></li>
+          <li><span>a handful</span> chocolate <em>projects</em></li>
+          <li><span>1</span> hot oven <em>work</em></li>
+        </ul>
+        <p class="rcard__foot label">Makes one Minji · Scroll to bake ↓</p>
+      </aside>
+
+      <!-- one card per step -->
+      <article class="rcard" data-step="egg">
+        <p class="label">01 — Egg</p>
+        <h2 class="rcard__title">Korea ⇄ Thailand</h2>
+        <p>Holds everything together. Korean family, grew up in Thailand. I switch between Korean, Thai and English
+          every day, so I design for people outside my own frame.</p>
+      </article>
+      <article class="rcard" data-step="flour">
+        <p class="label">02 — Flour</p>
+        <h2 class="rcard__title">The base</h2>
+        <p>Art &amp; Technology and Computer Science, double major at Sogang University. One half makes things look
+          right; the other makes them work.</p>
+      </article>
+      <article class="rcard" data-step="sugar">
+        <p class="label">03 — Sugar</p>
+        <h2 class="rcard__title">Design</h2>
+        <p>Adobe Certified Professional (Photoshop) and GTQ Level 1. As PR Department Head of H.U.G, I set the
+          Instagram plan, schedule and design style.</p>
+      </article>
+      <article class="rcard" data-step="choc">
+        <p class="label">04 — Chocolate chips</p>
+        <h2 class="rcard__title">Projects</h2>
+        <ul class="rcard__list">
+          <li><a href="#work">Ohm</a> — ATC exhibition, team leader</li>
+          <li><a href="#work">LUMA REEF</a> — a journaling reef</li>
+          <li><a href="#work">ELIGERE</a> — an AI stage play</li>
+          <li><a href="#work">Carrot</a> — UX research</li>
+        </ul>
+      </article>
+      <article class="rcard" data-step="oven">
+        <p class="label">05 — Oven</p>
+        <h2 class="rcard__title">Work</h2>
+        <p>Administrative assistant at Sogang's Graduate School of MOT in 2026: admissions, events, the website, and
+          helping a professor work with AI. Plus 216 volunteer hours with H.U.G.</p>
+      </article>
+      <article class="rcard rcard--cookie" data-step="cookie">
+        <p class="label">06 — Cookie</p>
+        <h2 class="rcard__title">Ready.</h2>
+        <p>Touch the cookie to break it open.</p>
+      </article>
+
+      <!-- step rail -->
+      <ol class="rail" aria-label="Recipe steps">
+        <li><a href="#" data-goto="egg"><span>01</span> Egg</a></li>
+        <li><a href="#" data-goto="flour"><span>02</span> Flour</a></li>
+        <li><a href="#" data-goto="sugar"><span>03</span> Sugar</a></li>
+        <li><a href="#" data-goto="choc"><span>04</span> Chocolate</a></li>
+        <li><a href="#" data-goto="oven"><span>05</span> Oven</a></li>
+        <li><a href="#" data-goto="cookie"><span>06</span> Cookie</a></li>
+      </ol>
+      <p class="recipe__progress label" aria-hidden="true"><span id="pct">0</span>% baked</p>
     </div>
-
-    <img src="images/minji-sticker.png" class="hero__me" alt="Cutout portrait of Minji" data-magnetic="0.12">
-
-    <ul class="tags" id="thingTags" aria-label="Things Minji likes">
-      <li class="tag" data-thing="0"><span>01</span> Running</li>
-      <li class="tag" data-thing="1"><span>02</span> Coffee &amp; friends</li>
-      <li class="tag" data-thing="2"><span>03</span> Drawing</li>
-      <li class="tag" data-thing="3"><span>04</span> Photography</li>
-      <li class="tag" data-thing="4"><span>05</span> Design + AI</li>
-      <li class="tag" data-thing="5"><span>06</span> Korea ⇄ Thailand</li>
-    </ul>
-
-    <p class="hero__lede">Designer and storyteller who grew up between Korea and Thailand,
-      making visual work that brings people together.</p>
-    <a href="#anatomy" class="hero__cue label" data-magnetic="0.3">Scroll to explore ↓</a>
   </section>
 
-  <!-- ============ ANATOMY (annotated object) ============ -->
-  <section class="anatomy" id="anatomy" aria-labelledby="anatomyTitle">
-    <div class="anatomy__head">
-      <p class="label">Fig. 01</p>
-      <h2 class="anatomy__title" id="anatomyTitle">Anatomy of a designer</h2>
-      <p class="anatomy__note label">Drag to turn it</p>
-    </div>
-    <div class="anatomy__stage" id="anatomyStage">
-      <canvas id="island" aria-label="A floating island annotated with Minji's four strengths"></canvas>
-      <svg class="anatomy__lines" id="anatomyLines" aria-hidden="true"></svg>
-      <div class="callout" data-anchor="0" style="--x:4%;--y:10%">
-        <p class="callout__tag">01 / Story</p>
-        <p class="callout__body">Storytelling across stage, web and print. <span>ELIGERE · Ohm</span></p>
-      </div>
-      <div class="callout" data-anchor="1" style="--x:70%;--y:14%">
-        <p class="callout__tag">02 / Visual</p>
-        <p class="callout__body">Brand and visual design. <span>Photoshop · GTQ · H.U.G</span></p>
-      </div>
-      <div class="callout" data-anchor="2" style="--x:4%;--y:68%">
-        <p class="callout__tag">03 / People</p>
-        <p class="callout__body">Korean, Thai, English. <span>216 volunteer hours</span></p>
-      </div>
-      <div class="callout" data-anchor="3" style="--x:70%;--y:72%">
-        <p class="callout__tag">04 / Data &amp; AI</p>
-        <p class="callout__body">AI workflows and research. <span>Claude · Python · UX research</span></p>
-      </div>
-    </div>
-  </section>
 
   <!-- ============ WORK ============ -->
   <section class="work" id="work">
@@ -272,7 +330,7 @@
   </section>
 
   <script type="module" src="site.js"></script>
-  <script type="module" src="objects.js"></script>
+  <script type="module" src="recipe.js"></script>
 </body>
 
 </html>
