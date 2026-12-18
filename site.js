@@ -1,7 +1,6 @@
 // Minji Park — "Soft Horizon" site script
 // 1) Seoul clock  2) project card stack  3) scroll reveals
 // 4) Three.js sky: floating voxel islands (LUMA REEF nod)
-import * as THREE from "./vendor/three.module.min.js";
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -63,100 +62,77 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
   els.forEach((e) => io.observe(e));
 })();
 
-// ---------- 4. sky scene ----------
-(function sky(){
-  const canvas = document.getElementById("sky");
-  if (!canvas) return;
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  } catch (e) { return; } // no WebGL: the CSS sky still shows
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+// ---------- 4. hero: TV static on hover (after the HELP. prototype) ----------
+(function staticNoise(){
+  const hero = document.querySelector(".hero");
+  const play = document.getElementById("play");
+  const canvas = document.getElementById("static");
+  if (!hero || !play || !canvas) return;
+  const ctx = canvas.getContext("2d");
+  const SCALE = 3;                // draw at 1/3 size and let CSS upscale: chunkier grain, cheaper
+  let img, running = false, raf = 0, last = 0;
 
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-  camera.position.set(0, 0.4, 14);
-
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9ca1, 1.7));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.0);
-  sun.position.set(-4, 6, 8);
-  scene.add(sun);
-
-  const palette = [0xf4f4f5, 0xd6d7da, 0xa9abb0, 0xe9e9eb, 0x6f7176];
-  const geo = new THREE.BoxGeometry(1, 1, 1);
-  const islands = [];
-
-  // small voxel "island": a flat base of cubes with a few stacked on top
-  function makeIsland(size){
-    const g = new THREE.Group();
-    const n = size;
-    for (let x = 0; x < n; x++) for (let z = 0; z < n; z++) {
-      const h = 1 + (Math.random() < 0.25 ? 1 : 0) + (x === 1 && z === 1 && n > 2 ? 1 : 0);
-      for (let y = 0; y < h; y++) {
-        const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
-          color: palette[(x + z + y) % palette.length], roughness: 0.85, metalness: 0,
-        }));
-        m.position.set(x - (n - 1) / 2, y, z - (n - 1) / 2);
-        g.add(m);
-      }
+  function size(){
+    canvas.width = Math.ceil(hero.clientWidth / SCALE);
+    canvas.height = Math.ceil(hero.clientHeight / SCALE);
+    img = ctx.createImageData(canvas.width, canvas.height);
+  }
+  function draw(now){
+    raf = requestAnimationFrame(draw);
+    if (now - last < 50) return;  // ~20fps flicker, like a real broken channel
+    last = now;
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = 150 + Math.random() * 105 | 0;
+      d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
     }
-    return g;
+    ctx.putImageData(img, 0, 0);
   }
-
-  const layout = [
-    { x: -6.2, y: 2.6, z: -4, s: 0.32, n: 3 },
-    { x: 5.8, y: 2.1, z: -3, s: 0.38, n: 3 },
-    { x: -7.4, y: 1.0, z: -1, s: 0.18, n: 1 },
-    { x: 7.6, y: -1.2, z: 0, s: 0.22, n: 2 },
-    { x: 0.4, y: 3.6, z: -6, s: 0.22, n: 2 },
-    { x: -8.5, y: -0.4, z: -5, s: 0.2, n: 1 },
-    { x: 8.8, y: 0.6, z: -6, s: 0.2, n: 1 },
-  ];
-  layout.forEach((l, i) => {
-    const isl = makeIsland(l.n);
-    isl.scale.setScalar(l.s * 2.2);
-    isl.position.set(l.x, l.y, l.z);
-    isl.rotation.set(0.5, 0.7 + i * 0.4, 0);
-    isl.userData = { baseY: l.y, phase: i * 1.3, spin: 0.05 + (i % 3) * 0.02 };
-    scene.add(isl);
-    islands.push(isl);
-  });
-
-  function resize(){
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    // keep islands framed on narrow screens
-    camera.position.z = w < 700 ? 20 : 14;
-    camera.updateProjectionMatrix();
+  function on(){
+    hero.classList.add("is-static");
+    if (reduceMotion) { if (!img) size(); draw(performance.now() + 100); cancelAnimationFrame(raf); return; }
+    if (!running) { size(); running = true; raf = requestAnimationFrame(draw); }
   }
-  window.addEventListener("resize", resize);
-  resize();
+  function off(){
+    hero.classList.remove("is-static");
+    // let the fade-out finish before stopping the noise
+    setTimeout(() => { if (!hero.classList.contains("is-static")) { cancelAnimationFrame(raf); running = false; } }, 500);
+  }
+  play.addEventListener("pointerenter", on);
+  play.addEventListener("pointerleave", off);
+  play.addEventListener("focus", on);
+  play.addEventListener("blur", off);
+  window.addEventListener("resize", () => { if (running) size(); });
+})();
 
-  let mx = 0, my = 0;
-  window.addEventListener("pointermove", (e) => {
-    mx = (e.clientX / window.innerWidth - 0.5);
-    my = (e.clientY / window.innerHeight - 0.5);
-  });
+// ---------- 5. magnetic hover ----------
+// Any [data-magnetic] element is pulled toward the cursor while it is nearby
+// and springs back when the cursor leaves. The attribute value is the strength
+// (0–1, default 0.3); the reach is the element size plus a margin.
+(function magnetic(){
+  if (reduceMotion || window.matchMedia("(hover: none)").matches) return;
+  const els = Array.from(document.querySelectorAll("[data-magnetic]")).map((el) => ({
+    el, k: parseFloat(el.dataset.magnetic) || 0.3, x: 0, y: 0, tx: 0, ty: 0,
+  }));
+  if (!els.length) return;
+  let mx = -1e4, my = -1e4;
+  window.addEventListener("pointermove", (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  document.addEventListener("pointerleave", () => { mx = my = -1e4; });
 
-  let visible = true;
-  new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(canvas);
-
-  const clock = new THREE.Clock();
-  function frame(){
-    const t = clock.getElapsedTime();
-    islands.forEach((isl) => {
-      const d = isl.userData;
-      isl.position.y = d.baseY + Math.sin(t * 0.6 + d.phase) * 0.18;
-      isl.rotation.y += d.spin * 0.01;
+  (function tick(){
+    els.forEach((m) => {
+      const r = m.el.getBoundingClientRect();
+      // undo our own offset so the hit area stays where the element really is
+      const cx = r.left + r.width / 2 - m.x, cy = r.top + r.height / 2 - m.y;
+      const dx = mx - cx, dy = my - cy;
+      const reach = Math.max(r.width, r.height) / 2 + (m.k > 0.4 ? 90 : 36);
+      const inside = Math.hypot(dx, dy) < reach;
+      m.tx = inside ? dx * m.k : 0;
+      m.ty = inside ? dy * m.k : 0;
+      m.x += (m.tx - m.x) * 0.16;
+      m.y += (m.ty - m.y) * 0.16;
+      m.el.style.transform = (Math.abs(m.x) + Math.abs(m.y) < 0.05) ? "" : `translate(${m.x.toFixed(2)}px, ${m.y.toFixed(2)}px)`;
     });
-    camera.position.x += (mx * 1.2 - camera.position.x) * 0.04;
-    camera.position.y += (0.4 - my * 0.8 - camera.position.y) * 0.04;
-    camera.lookAt(0, 0.6, 0);
-    renderer.render(scene, camera);
-  }
-
-  if (reduceMotion) { frame(); return; }
-  renderer.setAnimationLoop(() => { if (visible) frame(); });
+    requestAnimationFrame(tick);
+  })();
 })();
