@@ -39,6 +39,14 @@ if (section && stage) {
   const sub = (t, a, b) => clamp((t - a) / (b - a));
   const lerp = (a, b, t) => a + (b - a) * t;
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  // height above the landing point (1 = released, 0 = resting): free fall, then two damped bounces
+  const dropBounce = (t) => {
+    if (t <= 0) return 1;
+    if (t < 0.5) return 1 - (t / 0.5) ** 2;
+    if (t < 0.78) { const u = (t - 0.5) / 0.28; return 0.16 * 4 * u * (1 - u); }
+    if (t < 0.94) { const u = (t - 0.78) / 0.16; return 0.04 * 4 * u * (1 - u); }
+    return 0;
+  };
   const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
   // ---- sizing: U is one "recipe unit"; positions are U from the stage centre ----
@@ -232,9 +240,12 @@ if (section && stage) {
     S?.set("Oven", ovenSt);
 
     // 6) the cookie comes out
-    const cookieSt = { y: lerp(10, small ? -4 : 0, easeOut(tK)), w: small ? 78 : 52, s: lerp(0.5, 1, easeOut(tK)), r: lerp(-20, 0, easeOut(tK)), o: sub(tK, 0.34, 0.7) };
+    // the cookie drops onto the counter under gravity and bounces twice before settling
+    const land = small ? -4 : 0;
+    const hop = dropBounce(sub(tK, 0.3, 1));
+    const cookieSt = { y: land - hop * 45, w: small ? 74 : 44, s: 1, r: 0, o: sub(tK, 0.3, 0.45) };
     put(el.cookie, cookieSt);
-    S?.set("Cookie", { ...cookieSt, r: 0, ry: lerp(-2.4, 0, easeOut(tK)) + (mouseX - 0.5) * 0.7 });
+    S?.set("Cookie", { ...cookieSt, rx: 0.95 + hop * 1.4, ry: lerp(-2.4, 0, easeOut(tK)) + (mouseX - 0.5) * 0.7 });
     if (p < T.cookie[0] + 0.02) setOpen(false);
 
     // ingredient particles
