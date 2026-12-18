@@ -28,23 +28,32 @@
   </header>
 
   <!-- ============ HERO ============ -->
-  <!-- Hovering the play button pulls it in magnetically and fades in TV static
-       over the hero (after the HELP. prototype). Clicking it plays: jumps to Work. -->
+  <!-- Minji in the middle, surrounded by 3D objects of things she likes
+       (after the "objects around a person" portfolio reference). Objects
+       sit on white plates with small tags, in monotone greys; hovering one
+       pulls it toward the cursor and lifts it. -->
   <section class="hero" id="top">
-    <canvas class="hero__fish" id="fish" aria-hidden="true"></canvas>
-    <canvas class="hero__static" id="static" aria-hidden="true"></canvas>
+    <canvas class="hero__things" id="things" aria-hidden="true"></canvas>
 
-    <div class="hero__inner">
+    <div class="hero__top">
       <p class="label">Portfolio — 2026</p>
       <h1 class="hero__name">MINJI PARK<span class="dot">.</span></h1>
-      <a href="#work" class="play" id="play" data-magnetic="0.45" aria-label="Play: see the work">
-        <svg viewBox="0 0 64 66" aria-hidden="true"><path d="M10 6 L56 33 L10 60 Z" /></svg>
-      </a>
-      <p class="hero__lede">Designer and storyteller who grew up between Korea and Thailand,
-        making visual work that brings people together.</p>
     </div>
 
-    <a href="#work" class="hero__cue label" data-magnetic="0.3">Scroll to explore ↓</a>
+    <img src="images/minji-sticker.png" class="hero__me" alt="Cutout portrait of Minji" data-magnetic="0.12">
+
+    <ul class="tags" id="thingTags" aria-label="Things Minji likes">
+      <li class="tag" data-thing="0"><span>01</span> Running</li>
+      <li class="tag" data-thing="1"><span>02</span> Coffee &amp; friends</li>
+      <li class="tag" data-thing="2"><span>03</span> Drawing</li>
+      <li class="tag" data-thing="3"><span>04</span> Photography</li>
+      <li class="tag" data-thing="4"><span>05</span> Design + AI</li>
+      <li class="tag" data-thing="5"><span>06</span> Korea ⇄ Thailand</li>
+    </ul>
+
+    <p class="hero__lede">Designer and storyteller who grew up between Korea and Thailand,
+      making visual work that brings people together.</p>
+    <a href="#anatomy" class="hero__cue label" data-magnetic="0.3">Scroll to explore ↓</a>
   </section>
 
   <!-- ============ ANATOMY (annotated object) ============ -->

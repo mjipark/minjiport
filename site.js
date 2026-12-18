@@ -62,49 +62,6 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
   els.forEach((e) => io.observe(e));
 })();
 
-// ---------- 4. hero: TV static on hover (after the HELP. prototype) ----------
-(function staticNoise(){
-  const hero = document.querySelector(".hero");
-  const play = document.getElementById("play");
-  const canvas = document.getElementById("static");
-  if (!hero || !play || !canvas) return;
-  const ctx = canvas.getContext("2d");
-  const SCALE = 3;                // draw at 1/3 size and let CSS upscale: chunkier grain, cheaper
-  let img, running = false, raf = 0, last = 0;
-
-  function size(){
-    canvas.width = Math.ceil(hero.clientWidth / SCALE);
-    canvas.height = Math.ceil(hero.clientHeight / SCALE);
-    img = ctx.createImageData(canvas.width, canvas.height);
-  }
-  function draw(now){
-    raf = requestAnimationFrame(draw);
-    if (now - last < 50) return;  // ~20fps flicker, like a real broken channel
-    last = now;
-    const d = img.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const v = 150 + Math.random() * 105 | 0;
-      d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
-    }
-    ctx.putImageData(img, 0, 0);
-  }
-  function on(){
-    hero.classList.add("is-static");
-    if (reduceMotion) { if (!img) size(); draw(performance.now() + 100); cancelAnimationFrame(raf); return; }
-    if (!running) { size(); running = true; raf = requestAnimationFrame(draw); }
-  }
-  function off(){
-    hero.classList.remove("is-static");
-    // let the fade-out finish before stopping the noise
-    setTimeout(() => { if (!hero.classList.contains("is-static")) { cancelAnimationFrame(raf); running = false; } }, 500);
-  }
-  play.addEventListener("pointerenter", on);
-  play.addEventListener("pointerleave", off);
-  play.addEventListener("focus", on);
-  play.addEventListener("blur", off);
-  window.addEventListener("resize", () => { if (running) size(); });
-})();
-
 // ---------- 5. magnetic hover ----------
 // Any [data-magnetic] element is pulled toward the cursor while it is nearby
 // and springs back when the cursor leaves. The attribute value is the strength
