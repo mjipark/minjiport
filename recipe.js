@@ -19,6 +19,11 @@ if (section && stage) {
   const cards = [...stage.querySelectorAll(".rcard")];
   const railLinks = [...stage.querySelectorAll(".rail a")];
   const pctEl = document.getElementById("pct");
+  // real 3D models load in the background; until then (or without WebGL) the renders show
+  let S = null;
+  const gl = document.getElementById("gl");
+  let mouseX = 0.5;
+  stage.addEventListener("pointermove", (e) => { mouseX = e.clientX / Math.max(W, 1); }, { passive: true });
 
   // ---- timeline (fractions of the section's scroll) ----
   const T = {
@@ -48,6 +53,7 @@ if (section && stage) {
     yOff = small ? -H * 0.1 : 0;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     fx.width = W * dpr; fx.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (S) S.resize(W, H, U, yOff);
     sizeCookie();
   }
   const BY = () => (small ? 10 : 14);           // bowl centre, U below the stage centre
@@ -118,6 +124,12 @@ if (section && stage) {
     }
     // how far the halves travel: enough to clear the name in the middle
     const reveal = document.getElementById("reveal");
+    if (S) {
+      const nameW = reveal.querySelector(".cookie__name")?.scrollWidth || 0;
+      const ax = small ? cw * 0.2 : Math.max(cw * 0.55, Math.min(Math.max(reveal.offsetWidth, nameW), W * 0.92) / 2 + 40);
+      const ay = small ? reveal.offsetHeight / 2 + ch * 0.55 * 0.42 : 0;
+      S.setOpen(el.cookie.classList.contains("is-open"), ax / U, ay / U, small ? 0.55 : 1);
+    }
     if (small) {
       // phones: no room at the sides, so the halves part up and down around the name
       el.cookie.style.setProperty("--ax", `${cw * 0.2}px`);
@@ -138,6 +150,7 @@ if (section && stage) {
     stage.classList.toggle("is-open", open);
     lastP = -1;                                 // re-run layout so the step card hides
     if (open) { const [cx, cy] = px(0, 0); spawn("crumb", cx, cy, 70); }
+    if (S) sizeCookie();
   }
   breakBtn.addEventListener("click", () => setOpen(true));
 
@@ -164,43 +177,64 @@ if (section && stage) {
     // 0) hero bowl from above, tipping into the side view
     const tTurn = easeInOut(seg(p, T.turn));
     put(el.bowlTop, { y: lerp(0, by * 0.6, tTurn), w: small ? 64 : 56, sy: lerp(1, 0.55, tTurn), s: lerp(1, 0.9, tTurn), o: 1 - sub(tTurn, 0.35, 1) });
+    if (S) el.bowlTop.style.transform = el.bowlTop.style.transform.replace(/scale\([^)]*\)/, `scale(${lerp(1, 0.9, tTurn)})`);
 
     // bowl from the side (and its front wall drawn over what falls in)
     const tMix = seg(p, T.mix), tOven = seg(p, T.oven);
     const sideIn = sub(tTurn, 0.25, 1);
     const bowl = { y: lerp(by * 0.6, by, easeOut(sideIn)), w: 50, o: sideIn * (1 - tMix) };
     put(el.bowlSide, bowl); put(el.bowlFront, bowl);
+    // 3D: one real bowl that tips from the top view to the side view
+    const mixed = tMix >= 0.5;    // the plain bowl swaps for the dough bowl mid-stir
+    const stir = Math.sin(tMix * Math.PI * 4) * 3 * (1 - tMix);
+    S?.set("Bowl", { y: lerp(0, by, easeInOut(tTurn)), w: lerp(small ? 64 : 56, 50, tTurn) * 0.93,
+      rx: lerp(Math.PI / 2 - 0.02, 0.38, easeInOut(tTurn)), r: stir, o: mixed ? 0 : 1 });
     // mixed dough replaces it, then drops away as the oven rises
     const drop = easeInOut(sub(tOven, 0, 0.55));
-    put(el.dough, { y: by - 3 + drop * 60, w: 50, r: Math.sin(tMix * Math.PI * 3) * 2 * (1 - tMix), o: tMix * (1 - sub(tOven, 0.3, 0.55)) });
+    const doughSt = { y: by - 3 + drop * 60, w: 50, r: Math.sin(tMix * Math.PI * 3) * 2 * (1 - tMix), o: tMix * (1 - sub(tOven, 0.3, 0.55)) };
+    put(el.dough, doughSt);
+    S?.set("DoughBowl", { y: by + drop * 60, w: 50 * 0.93, r: stir, ry: -0.5, o: mixed ? 1 - sub(tOven, 0.3, 0.55) : 0 });
 
     // 1) egg drops, cracks on the rim, falls in
     const tEgg = seg(p, T.egg), fall = sub(tEgg, 0, 0.5), crackT = sub(tEgg, 0.5, 0.9);
-    put(el.egg, { x: 3, y: lerp(-75, by - 15, fall * fall), w: 15, r: lerp(-35, 8, fall), o: fall > 0 && crackT === 0 ? 1 : 0 });
-    put(el.eggCracked, { x: 3, y: lerp(by - 17, by - 1, easeInOut(crackT)), w: 25, s: lerp(1, 0.85, crackT), o: crackT > 0 && tEgg < 1 ? 1 - sub(crackT, 0.75, 1) : 0 });
+    const eggSt = { x: 3, y: lerp(-75, by - 15, fall * fall), w: 15, r: lerp(-35, 8, fall), o: fall > 0 && crackT === 0 ? 1 : 0 };
+    const crackedSt = { x: 3, y: lerp(by - 17, by - 1, easeInOut(crackT)), w: 25, s: lerp(1, 0.85, crackT), o: crackT > 0 && tEgg < 1 ? 1 - sub(crackT, 0.75, 1) : 0 };
+    put(el.egg, eggSt); put(el.eggCracked, crackedSt);
+    S?.set("Egg", { ...eggSt, w: 11, ry: fall * 5 });
+    S?.set("EggCracked", { ...crackedSt, w: 22, ry: crackT * 0.8 });
 
     // 2) flour cup slides in, pours, slides out
     const tF = seg(p, T.flour);
     const fIn = easeOut(sub(tF, 0, 0.25)), fOut = easeInOut(sub(tF, 0.75, 1)), pour = sub(tF, 0.2, 0.55);
     put(el.flour, { x: lerp(45, 7, fIn) + fOut * 40, y: by - 27, w: 18, r: lerp(12, 0, fIn), o: tF > 0 && tF < 1 ? 1 - sub(fOut, 0, 0.6) : 0 });
     el.flour.style.setProperty("--pour", (pour * (1 - fOut)).toFixed(3));
+    S?.set("MeasuringCup", { x: lerp(45, 7, fIn) + fOut * 40, y: by - 27, w: 16, r: lerp(12, 0, fIn),
+      o: tF > 0 && tF < 1 ? 1 - sub(fOut, 0, 0.6) : 0, pour: pour * (1 - fOut) });
 
     // 3) sugar spoon tips crystals in
     const tS = seg(p, T.sugar);
     const sIn = easeOut(sub(tS, 0, 0.3)), tip = easeInOut(sub(tS, 0.3, 0.55)), sOut = easeInOut(sub(tS, 0.72, 1));
-    put(el.sugar, { x: lerp(50, 12, sIn) + sOut * 45, y: by - 24 - tip * 2, w: 28, r: lerp(18, 0, sIn) - tip * 30, o: tS > 0 && tS < 1 ? 1 - sub(sOut, 0, 0.6) : 0 });
+    const sugarSt = { x: lerp(50, 12, sIn) + sOut * 45, y: by - 24 - tip * 2, w: 28, r: lerp(18, 0, sIn) - tip * 30, o: tS > 0 && tS < 1 ? 1 - sub(sOut, 0, 0.6) : 0 };
+    put(el.sugar, sugarSt);
+    S?.set("Spoon", { ...sugarSt, w: 26 });
 
     // 4) chocolate falls in
     const tC = seg(p, T.choc), cf = sub(tC, 0, 0.85);
-    put(el.choc, { x: -2, y: lerp(-80, by - 4, cf * cf), w: lerp(30, 18, cf), r: 50 * cf, o: tC > 0 ? 1 - sub(cf, 0.8, 1) : 0 });
+    const chocSt = { x: -2, y: lerp(-80, by - 4, cf * cf), w: lerp(30, 18, cf), r: 50 * cf, o: tC > 0 ? 1 - sub(cf, 0.8, 1) : 0 };
+    put(el.choc, chocSt);
+    S?.set("Chocolate", { ...chocSt, ry: cf * 3 });
 
     // 5) oven rises, then we zoom into it
     const tK = seg(p, T.cookie);
     const ovenUp = easeOut(sub(tOven, 0.25, 0.85));
-    put(el.oven, { y: lerp(80, -2, ovenUp), w: small ? 62 : 46, s: 1 + easeInOut(tK) * 0.9, o: tOven > 0.25 ? 1 - sub(tK, 0.15, 0.7) : 0 });
+    const ovenSt = { y: lerp(80, -2, ovenUp), w: small ? 62 : 46, s: 1 + easeInOut(tK) * 0.9, o: tOven > 0.25 ? 1 - sub(tK, 0.15, 0.7) : 0 };
+    put(el.oven, ovenSt);
+    S?.set("Oven", ovenSt);
 
     // 6) the cookie comes out
-    put(el.cookie, { y: lerp(10, small ? -4 : 0, easeOut(tK)), w: small ? 78 : 52, s: lerp(0.5, 1, easeOut(tK)), r: lerp(-20, 0, easeOut(tK)), o: sub(tK, 0.3, 0.8) });
+    const cookieSt = { y: lerp(10, small ? -4 : 0, easeOut(tK)), w: small ? 78 : 52, s: lerp(0.5, 1, easeOut(tK)), r: lerp(-20, 0, easeOut(tK)), o: sub(tK, 0.3, 0.8) };
+    put(el.cookie, cookieSt);
+    S?.set("Cookie", { ...cookieSt, r: 0, ry: lerp(-2.4, 0, easeOut(tK)) + (mouseX - 0.5) * 0.7 });
     if (p < T.cookie[0] + 0.02) setOpen(false);
 
     // ingredient particles
@@ -229,11 +263,29 @@ if (section && stage) {
   function frame() {
     p = reduceMotion ? target : p + (target - p) * 0.14;
     if (Math.abs(target - p) < 0.0002) p = target;
-    if (p !== lastP) layout();
+    const r = section.getBoundingClientRect();
+    const onScreen = r.bottom > 0 && r.top < window.innerHeight;
+    if (p !== lastP || (S && onScreen)) layout();
     drawParts(px(0, BY() - 6)[1]);
+    if (S && onScreen) S.render();          // no WebGL work once the recipe is scrolled past
     lastP = p;
     requestAnimationFrame(frame);
   }
   layout();
   requestAnimationFrame(frame);
+
+  // upgrade to real 3D once the models are in
+  const canWebGL = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
+  if (gl && canWebGL) {
+    import("./three-stage.js")
+      .then((m) => m.createStage(gl))
+      .then((stage3d) => {
+        S = stage3d;
+        S.resize(W, H, U, yOff);
+        sizeCookie();
+        stage.classList.add("is-3d");
+        lastP = -1;
+      })
+      .catch((err) => console.warn("3D stage unavailable, keeping the renders:", err));
+  }
 }
