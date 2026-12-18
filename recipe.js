@@ -227,12 +227,12 @@ if (section && stage) {
     // 5) oven rises, then we zoom into it
     const tK = seg(p, T.cookie);
     const ovenUp = easeOut(sub(tOven, 0.25, 0.85));
-    const ovenSt = { y: lerp(80, -2, ovenUp), w: small ? 62 : 46, s: 1 + easeInOut(tK) * 0.9, o: tOven > 0.25 ? 1 - sub(tK, 0.15, 0.7) : 0 };
+    const ovenSt = { y: lerp(80, -2, ovenUp), w: small ? 62 : 46, s: 1 + easeInOut(tK) * 0.9, o: tOven > 0.25 ? 1 - sub(tK, 0.08, 0.32) : 0 };   // gone before the cookie arrives
     put(el.oven, ovenSt);
     S?.set("Oven", ovenSt);
 
     // 6) the cookie comes out
-    const cookieSt = { y: lerp(10, small ? -4 : 0, easeOut(tK)), w: small ? 78 : 52, s: lerp(0.5, 1, easeOut(tK)), r: lerp(-20, 0, easeOut(tK)), o: sub(tK, 0.3, 0.8) };
+    const cookieSt = { y: lerp(10, small ? -4 : 0, easeOut(tK)), w: small ? 78 : 52, s: lerp(0.5, 1, easeOut(tK)), r: lerp(-20, 0, easeOut(tK)), o: sub(tK, 0.34, 0.7) };
     put(el.cookie, cookieSt);
     S?.set("Cookie", { ...cookieSt, r: 0, ry: lerp(-2.4, 0, easeOut(tK)) + (mouseX - 0.5) * 0.7 });
     if (p < T.cookie[0] + 0.02) setOpen(false);
