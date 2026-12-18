@@ -94,7 +94,7 @@ if (section && stage) {
   // ---- the cookie, cut in two along a jagged crack ----
   const halfL = document.getElementById("halfL"), halfR = document.getElementById("halfR");
   const cookieImg = new Image();
-  cookieImg.src = "images/recipe/cookie.png";
+  cookieImg.src = "images/recipe/cookie.webp";
   const crack = (() => { // points down the middle, as fractions of width/height
     const pts = []; let x = 0.5;
     for (let i = 0; i <= 12; i++) { x = clamp(x + (Math.random() - 0.5) * 0.12, 0.4, 0.6); pts.push([x, i / 12]); }
