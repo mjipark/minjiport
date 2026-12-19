@@ -27,13 +27,33 @@ if (section && stage) {
 
   // ---- timeline (fractions of the section's scroll) ----
   const T = {
-    turn: [0.07, 0.15], egg: [0.15, 0.31], flour: [0.31, 0.46], sugar: [0.46, 0.60],
-    choc: [0.60, 0.72], mix: [0.70, 0.77], oven: [0.77, 0.88], cookie: [0.88, 0.97],
+    turn: [0.06, 0.13], egg: [0.13, 0.27], flour: [0.27, 0.40], sugar: [0.40, 0.51],
+    choc: [0.51, 0.62], mix: [0.62, 0.76], oven: [0.76, 0.88], cookie: [0.88, 0.97],
   };
   const STEPS = [
-    ["hero", 0, 0.1], ["egg", 0.15, 0.31], ["flour", 0.31, 0.46], ["sugar", 0.46, 0.60],
-    ["choc", 0.60, 0.74], ["oven", 0.77, 0.88], ["cookie", 0.9, 1.01],
+    ["hero", 0, 0.09], ["egg", 0.13, 0.27], ["flour", 0.27, 0.40], ["sugar", 0.40, 0.51],
+    ["choc", 0.51, 0.62], ["mix", 0.62, 0.76], ["oven", 0.76, 0.88], ["cookie", 0.9, 1.01],
   ];
+  // each step tints the room and the accents (background, accent)
+  const TINTS = [
+    [0.00, "#ececee", "#151617"], [0.10, "#ececee", "#151617"],
+    [0.15, "#f5ebdf", "#b8612c"], [0.25, "#f5ebdf", "#b8612c"],
+    [0.29, "#f2efe8", "#8c7a5c"], [0.38, "#f2efe8", "#8c7a5c"],
+    [0.42, "#e9eef4", "#4f7393"], [0.49, "#e9eef4", "#4f7393"],
+    [0.53, "#eee2d9", "#5a3324"], [0.60, "#eee2d9", "#5a3324"],
+    [0.64, "#f1e4d0", "#a8722f"], [0.74, "#f1e4d0", "#a8722f"],
+    [0.78, "#f6dcc3", "#c8551f"], [0.87, "#f6dcc3", "#c8551f"],
+    [0.91, "#f3e6d3", "#7d4220"], [1.00, "#f3e6d3", "#7d4220"],
+  ];
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  function tintAt(q) {
+    let k = 0;
+    while (k < TINTS.length - 2 && q > TINTS[k + 1][0]) k++;
+    const [a, b] = [TINTS[k], TINTS[k + 1]];
+    const t = clamp((q - a[0]) / Math.max(b[0] - a[0], 1e-6));
+    const mixc = (x, y) => hex(x).map((v, i) => Math.round(v + (hex(y)[i] - v) * t));
+    return [mixc(a[1], b[1]), mixc(a[2], b[2])];
+  }
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const seg = (p, [a, b]) => clamp((p - a) / (b - a));
   const sub = (t, a, b) => clamp((t - a) / (b - a));
@@ -193,51 +213,50 @@ if (section && stage) {
     const bowl = { y: lerp(by * 0.6, by, easeOut(sideIn)), w: 50, o: sideIn * (1 - tMix) };
     put(el.bowlSide, bowl); put(el.bowlFront, bowl);
     // 3D: one real bowl that tips from the top view to the side view
-    const mixed = tMix >= 0.5;    // the plain bowl swaps for the dough bowl mid-stir
-    const stir = Math.sin(tMix * Math.PI * 4) * 3 * (1 - tMix);
+    const mixed = tMix >= 1;      // the stirred bowl hands over to the dough bowl once mixing ends
     S?.set("Bowl", { y: lerp(0, by, easeInOut(tTurn)), w: lerp(small ? 64 : 56, 50, tTurn) * 0.93,
-      rx: lerp(Math.PI / 2 - 0.02, 0.38, easeInOut(tTurn)), r: stir, o: mixed ? 0 : 1 });
+      rx: lerp(Math.PI / 2 - 0.02, 0.38, easeInOut(tTurn)), o: mixed ? 0 : 1 });
     // mixed dough replaces it, then drops away as the oven rises
     const drop = easeInOut(sub(tOven, 0, 0.55));
     const doughSt = { y: by - 3 + drop * 60, w: 50, r: Math.sin(tMix * Math.PI * 3) * 2 * (1 - tMix), o: tMix * (1 - sub(tOven, 0.3, 0.55)) };
     put(el.dough, doughSt);
-    S?.set("DoughBowl", { y: by + drop * 60, w: 50 * 0.93, r: stir, ry: -0.5, o: mixed ? 1 - sub(tOven, 0.3, 0.55) : 0 });
+    S?.set("DoughBowl", { y: by + drop * 60, w: 50 * 0.93, r: Math.sin(drop * 5) * 6 * drop, o: mixed ? 1 - sub(tOven, 0.3, 0.55) : 0 });
 
     // 1) egg drops, cracks on the rim, falls in
     const tEgg = seg(p, T.egg), fall = sub(tEgg, 0, 0.5), crackT = sub(tEgg, 0.5, 0.9);
     const eggSt = { x: 3, y: lerp(-75, by - 15, fall * fall), w: 15, r: lerp(-35, 8, fall), o: fall > 0 && crackT === 0 ? 1 : 0 };
     const crackedSt = { x: 3, y: lerp(by - 17, by - 1, easeInOut(crackT)), w: 25, s: lerp(1, 0.85, crackT), o: crackT > 0 && tEgg < 1 ? 1 - sub(crackT, 0.75, 1) : 0 };
     put(el.egg, eggSt); put(el.eggCracked, crackedSt);
-    S?.set("Egg", { ...eggSt, w: 11, ry: fall * 5 });
-    S?.set("EggCracked", { ...crackedSt, w: 22, ry: crackT * 0.8 });
+
 
     // 2) flour cup slides in, pours, slides out
     const tF = seg(p, T.flour);
     const fIn = easeOut(sub(tF, 0, 0.25)), fOut = easeInOut(sub(tF, 0.75, 1)), pour = sub(tF, 0.2, 0.55);
     put(el.flour, { x: lerp(45, 7, fIn) + fOut * 40, y: by - 27, w: 18, r: lerp(12, 0, fIn), o: tF > 0 && tF < 1 ? 1 - sub(fOut, 0, 0.6) : 0 });
     el.flour.style.setProperty("--pour", (pour * (1 - fOut)).toFixed(3));
-    S?.set("MeasuringCup", { x: lerp(45, 7, fIn) + fOut * 40, y: by - 27, w: 16, r: lerp(12, 0, fIn),
-      o: tF > 0 && tF < 1 ? 1 - sub(fOut, 0, 0.6) : 0, pour: pour * (1 - fOut) });
+
 
     // 3) sugar spoon tips crystals in
     const tS = seg(p, T.sugar);
     const sIn = easeOut(sub(tS, 0, 0.3)), tip = easeInOut(sub(tS, 0.3, 0.55)), sOut = easeInOut(sub(tS, 0.72, 1));
     const sugarSt = { x: lerp(50, 12, sIn) + sOut * 45, y: by - 24 - tip * 2, w: 28, r: lerp(18, 0, sIn) - tip * 30, o: tS > 0 && tS < 1 ? 1 - sub(sOut, 0, 0.6) : 0 };
     put(el.sugar, sugarSt);
-    S?.set("Spoon", { ...sugarSt, w: 26 });
+
 
     // 4) chocolate falls in
     const tC = seg(p, T.choc), cf = sub(tC, 0, 0.85);
     const chocSt = { x: -2, y: lerp(-80, by - 4, cf * cf), w: lerp(30, 18, cf), r: 50 * cf, o: tC > 0 ? 1 - sub(cf, 0.8, 1) : 0 };
     put(el.choc, chocSt);
-    S?.set("Chocolate", { ...chocSt, ry: cf * 3 });
+    // in 3D everything above happens inside the real bowl, with physics (kitchen.js)
+    S?.kitchen({ egg: tEgg, flour: tF, sugar: tS, choc: tC, mix: tMix }, p);
 
     // 5) oven rises, then we zoom into it
     const tK = seg(p, T.cookie);
     const ovenUp = easeOut(sub(tOven, 0.25, 0.85));
     const ovenSt = { y: lerp(80, -2, ovenUp), w: small ? 62 : 46, s: 1 + easeInOut(tK) * 0.9, o: tOven > 0.25 ? 1 - sub(tK, 0.08, 0.32) : 0 };   // gone before the cookie arrives
     put(el.oven, ovenSt);
-    S?.set("Oven", ovenSt);
+    // the oven glows warmer while it bakes, then the door swings open
+    S?.set("Oven", { ...ovenSt, door: easeInOut(sub(tOven, 0.7, 1)) * (1 - sub(tK, 0.2, 0.32)), glow: sub(tOven, 0.4, 0.8), t: p * 60 });
 
     // 6) the cookie comes out
     // the cookie drops onto the counter under gravity and bounces twice before settling
@@ -249,7 +268,7 @@ if (section && stage) {
     if (p < T.cookie[0] + 0.02) setOpen(false);
 
     // ingredient particles
-    if (!reduceMotion && p !== lastP) {
+    if (!reduceMotion && p !== lastP && !S) {      // the 3D kitchen draws its own flour and sugar
       const moving = Math.abs(target - p) > 0.0005;
       const [rx, ry] = px(0, by - 7);
       if (moving && pour > 0.25 && fOut < 0.3) spawn("flour", rx + 4 * U, ry, 2);
@@ -269,6 +288,9 @@ if (section && stage) {
       a.classList.toggle("is-done", idx > 0 && i < idx);
     });
     pctEl.textContent = Math.round(p * 100);
+    const [bg, ac] = tintAt(p);
+    stage.style.setProperty("--room", `rgb(${bg.join(",")})`);
+    stage.style.setProperty("--accent", `rgb(${ac.join(",")})`);
   }
 
   function frame() {

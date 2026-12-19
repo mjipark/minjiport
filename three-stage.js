@@ -8,6 +8,7 @@
 import * as THREE from "./vendor/three.module.min.js";
 import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "./vendor/addons/environments/RoomEnvironment.js";
+import { setupKitchen } from "./kitchen.js";
 
 const MODELS = ["Bowl", "DoughBowl", "Egg", "EggCracked", "MeasuringCup", "Spoon", "Chocolate", "Oven", "Cookie"];
 const FOV = 18;
@@ -54,7 +55,7 @@ export async function createStage(canvas) {
     const model = g.scene;
     // size and centre from the bowl body where there is one, so Bowl and DoughBowl line up exactly
     let ref = model;
-    model.traverse((o) => { if (o.name === `${name}.Body` && name.includes("Bowl")) ref = o; });
+    model.traverse((o) => { if ((o.userData?.name === `${name}.Body` || o.name === `${name}Body`) && name.includes("Bowl")) ref = o; });
     model.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(ref);
     const size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
@@ -88,14 +89,34 @@ export async function createStage(canvas) {
     holder.visible = false;
     scene.add(holder);
     items[name] = { holder, tilt, model, width: size.x, mats, parts: {} };
-    model.traverse((o) => { if (o.name) items[name].parts[o.name] = o; });
+    // GLTFLoader strips dots from names ("Cookie.Body" -> "CookieBody"); index both spellings
+    model.traverse((o) => {
+      if (o.name) items[name].parts[o.name] = o;
+      if (o.userData?.name) items[name].parts[o.userData.name] = o;
+    });
   });
 
-  // stream pour: clip the flour stream from the top down
-  const cup = items.MeasuringCup;
-  const stream = cup.parts["MeasuringCup.Stream"], dust = cup.parts["MeasuringCup.Dust"];
-  const pourPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  stream?.traverse((o) => { if (o.isMesh) o.material.clippingPlanes = [pourPlane]; });
+  // what happens inside the bowl (egg, flour, sugar, chocolate physics, mixing)
+  const kitchen = setupKitchen(items);
+  let wobble = 0;
+
+  // oven door: hinge the door, glass and handle about the door's bottom front edge
+  const oven = items.Oven;
+  const hinge = new THREE.Group();
+  {
+    const parts = ["Oven.Door", "Oven.Glass", "Oven.Handle"].map((n) => oven.parts[n]).filter(Boolean);
+    oven.model.updateMatrixWorld(true);
+    const b = new THREE.Box3();
+    parts.forEach((o) => b.expandByObject(o));
+    const inv = new THREE.Matrix4().copy(oven.model.matrixWorld).invert();
+    const lo = b.min.clone().applyMatrix4(inv), hi = b.max.clone().applyMatrix4(inv);
+    hinge.position.set(0, Math.min(lo.y, hi.y), Math.max(lo.z, hi.z));
+    oven.model.add(hinge);
+    hinge.updateMatrixWorld(true);
+    parts.forEach((o) => hinge.attach(o));
+  }
+  const glowMats = ["Oven.Glow", "Oven.Lamp"].map((n) => oven.parts[n]?.material).filter(Boolean);
+  glowMats.forEach((m) => { m.userData.baseEmissive = m.emissiveIntensity ?? 1; });
 
   // cookie halves: two clones clipped at x = 0 (in the cookie's own space)
   const cookie = items.Cookie;
@@ -164,14 +185,17 @@ export async function createStage(canvas) {
     const it = items[name];
     if (!it) return;
     place(it, st, DEFAULT_RX[name]);
-    if (name === "MeasuringCup" && stream) {
-      it.holder.updateMatrixWorld(true);
-      const b = new THREE.Box3().setFromObject(stream);
-      const pour = st.pour ?? 1;
-      const cut = b.max.y - pour * (b.max.y - b.min.y);
-      pourPlane.set(new THREE.Vector3(0, 1, 0), -cut);
-      if (dust) dust.visible = pour > 0.85;
+    if (name === "Oven") {
+      hinge.rotation.x = 1.35 * (st.door || 0);              // the door swings down and open
+      const pulse = 1 + 0.35 * Math.sin((st.t || 0) * 40) * (st.glow || 0) + 1.2 * (st.glow || 0);
+      glowMats.forEach((m) => { m.emissiveIntensity = m.userData.baseEmissive * pulse; });
     }
+  }
+
+  function kitchenUpdate(phases, p) {
+    const out = kitchen.update(phases, p);
+    wobble = out.wobble;
+    items.Bowl.tilt.rotation.z += wobble;
   }
 
   function setOpen(v, ax, ay, sh = 1) { openTarget = v ? 1 : 0; if (ax != null) { apartX = ax; apartY = ay || 0; shrink = sh; } }
@@ -197,5 +221,5 @@ export async function createStage(canvas) {
     renderer.render(scene, camera);
   }
 
-  return { resize, set, setOpen, render, renderer };
+  return { resize, set, setOpen, render, renderer, kitchen: kitchenUpdate };
 }
