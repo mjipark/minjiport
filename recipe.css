@@ -60,6 +60,7 @@
   font-weight:200; font-size:clamp(40px, 8.4vmin, 104px); letter-spacing:.02em; line-height:1;
   margin:.3em 0 .35em; white-space:nowrap;
 }
+.cookie__reveal .label{ margin-bottom:.8em; }
 .cookie__line{ color:#3b3d41; font-size:clamp(14px, 1.9vmin, 17px); max-width:34ch; margin:0 auto 1.2em; }
 .cookie__links{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
 .cookie__links a{
