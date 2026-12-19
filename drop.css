@@ -3,7 +3,7 @@
    ============================================ */
 .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 
-.drop{ position:relative; height:240vh; }        /* the extra height is the milk pour */
+.drop{ position:relative; height:240vh; }        /* the extra height is the cookie rain */
 .drop__stage{
   position:sticky; top:0; height:100vh; height:100svh; overflow:hidden;
   background:var(--paper);                         /* the same grey as every other page */
@@ -27,15 +27,16 @@
 }
 .drop__hint{ bottom:calc(var(--pad) + 34px); }
 .drop__cue{ bottom:var(--pad); color:var(--muted); }
-.drop__stage.is-milky .drop__cue{ opacity:0; }
+.drop__stage.is-full .drop__cue, .drop__stage.is-full .drop__hint{ opacity:0; }
 .drop__stage.is-landed .drop__hint, .drop__stage.is-landed .drop__cue{ opacity:1; }
 
-/* no WebGL: the photo drops and bounces with CSS, and a flat milk layer rises */
-.drop__photo, .drop__milk{ display:none; }
-.drop__stage.is-flat .drop__milk{
-  display:block; position:absolute; z-index:2; left:0; right:0; bottom:0; height:var(--milk, 0%);
-  background:#f7f5ef; border-top:1px solid #e2ded5;
+/* no WebGL: the photo drops and bounces with CSS, and small copies rain in with scroll */
+.drop__photo, .drop__mini{ display:none; }
+.drop__stage.is-flat .drop__mini{
+  display:block; position:absolute; z-index:2; width:min(12vmin, 110px);
+  transform:translate(-50%, -50%) rotate(var(--r)); animation:miniDrop .6s cubic-bezier(.5,0,.75,0) both;
 }
+@keyframes miniDrop{ from{ translate:0 -120vh; } to{ translate:0 0; } }
 .drop__stage.is-flat .drop__photo{
   display:block; position:absolute; z-index:1; left:50%; top:50%; width:min(42vmin, 420px);
   transform:translate(-50%, -50%); animation:photoDrop 1.4s cubic-bezier(.33,0,.67,1) both;
@@ -52,5 +53,5 @@
   100%{ transform:translate(-50%, -50%); }
 }
 @media (prefers-reduced-motion: reduce){
-  .drop__stage.is-flat .drop__photo{ animation:none; }
+  .drop__stage.is-flat .drop__photo, .drop__stage.is-flat .drop__mini{ animation:none; }
 }
