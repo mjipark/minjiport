@@ -2,13 +2,14 @@
 // cookie-drop.js: the homepage hero.
 // A photoreal cookie (models/Cookie.glb, 9 cm across) drops onto the page with physics:
 // it tumbles, bounces, rocks flat like a coin and settles on a soft shadow.
-// Scrolling rains mini cookies (models/MiniCookie.glb, one instanced batch) that tumble down,
-// bounce and pile up until they fill the screen; scrolling back up pops them away again.
-// Tapping the pile makes the minis there hop; tapping the big cookie breaks it in two.
+// Scrolling rains ice cubes (one instanced batch of clear, refracting cubes) that tumble down,
+// bounce, skid and pile up until they fill the screen; scrolling back up melts them away again.
+// Tapping the pile makes the cubes there hop; tapping the big cookie breaks it in two.
 // =============================================
 import * as THREE from "./vendor/three.module.min.js";
 import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "./vendor/addons/environments/RoomEnvironment.js";
+import { mergeVertices } from "./vendor/addons/utils/BufferGeometryUtils.js";
 
 const section = document.querySelector(".drop");
 const stage = document.getElementById("dropStage");
@@ -23,7 +24,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-// scroll progress through the hero (0 = top, 1 = the screen is full of cookies)
+// scroll progress through the hero (0 = top, 1 = the screen is full of ice)
 function scrollProgress() {
   const r = section.getBoundingClientRect();
   return clamp(-r.top / Math.max(section.offsetHeight - window.innerHeight, 1));
@@ -33,16 +34,17 @@ function webglOK() {
   try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; }
 }
 
-// ---------- 2D crumbs drawn over the 3D view ----------
+// ---------- 2D crumbs and water drops drawn over the 3D view ----------
 const ctx = fx.getContext("2d");
 const bits = [];
-function burst(x, y, n, power = 1) {
+function burst(x, y, n, power = 1, kind = "crumb") {
   if (reduceMotion) return;
   for (let i = 0; i < n; i++) {
     const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.4;
     const sp = (1.5 + Math.random() * 5) * power;
     bits.push({ x: x + (Math.random() - 0.5) * 30, y: y + (Math.random() - 0.5) * 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-      r: 1 + Math.random() * 3.2, life: 1, hue: Math.random(), floor: y + 20 + Math.random() * 40 });
+      r: kind === "drop" ? 1 + Math.random() * 2 : 1 + Math.random() * 3.2, life: 1, hue: Math.random(), kind,
+      floor: y + (kind === "drop" ? 4 + Math.random() * 10 : 20 + Math.random() * 40) });
   }
 }
 function drawBits(W, H) {
@@ -50,29 +52,36 @@ function drawBits(W, H) {
   for (let i = bits.length - 1; i >= 0; i--) {
     const c = bits[i];
     c.vy += 0.32; c.x += c.vx; c.y += c.vy; c.vx *= 0.985;
-    if (c.y > c.floor && c.vy > 0) { c.y = c.floor; c.vy *= -0.3; c.vx *= 0.6; c.life -= 0.02; }
+    if (c.y > c.floor && c.vy > 0) {
+      if (c.kind === "drop") c.life = 0;
+      else { c.y = c.floor; c.vy *= -0.3; c.vx *= 0.6; c.life -= 0.02; }
+    }
     c.life -= 0.004;
     if (c.life <= 0) { bits.splice(i, 1); continue; }
     ctx.globalAlpha = clamp(c.life * 1.5);
+    if (c.kind === "drop") {
+      ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.strokeStyle = "rgba(120,150,175,.45)";
+      ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      continue;
+    }
     ctx.fillStyle = c.hue < 0.3 ? "#3b2416" : c.hue < 0.7 ? "#b07a43" : "#d8a868";
     ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill();
   }
   ctx.globalAlpha = 1;
 }
 
-// ---------- fallback: no WebGL -> the photo drops, and small cookie photos rain in with scroll ----------
+// ---------- fallback: no WebGL -> the photo drops, and flat ice cubes rain in with scroll ----------
 if (!webglOK()) flat();
 else start().catch((err) => { console.warn("3D cookie unavailable, showing the photo:", err); flat(); });
 
 function flat() {
   stage.classList.add("is-flat");
-  const src = stage.querySelector(".drop__photo").getAttribute("src");
   const minis = [];
   const onScroll = () => {
     const want = Math.round(60 * clamp((scrollProgress() - 0.02) / 0.9));
     while (minis.length < want) {
-      const im = document.createElement("img");
-      im.src = src; im.alt = ""; im.className = "drop__mini";
+      const im = document.createElement("span");
+      im.className = "drop__mini";
       im.style.left = `${Math.random() * 100}%`;
       im.style.top = `${30 + Math.random() * 70}%`;
       im.style.setProperty("--r", `${Math.random() * 360}deg`);
@@ -115,17 +124,20 @@ async function start() {
   rim.position.set(0.4, 0.35, -0.6);
   scene.add(rim);
 
-  // the table: painted exactly the page's grey, so it is invisible,
-  // with a separate sheet on top that only catches the shadows
-  const bg = getComputedStyle(stage).backgroundColor || "#ececee";
-  const table = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(bg), toneMapped: false }));
+  // the table: painted exactly the page's grey (so it is invisible) and darkened only where shadows fall.
+  // It is opaque, so the clear ice refracts the shadows and the cookie behind it.
+  const bg = new THREE.Color(getComputedStyle(stage).backgroundColor || "#ececee");
+  const tableMat = new THREE.ShadowMaterial({ color: 0x3c4148, opacity: 0.3, transparent: false, toneMapped: false });
+  tableMat.onBeforeCompile = (sh) => {
+    sh.uniforms.bg = { value: bg };
+    sh.fragmentShader = "uniform vec3 bg;\n" + sh.fragmentShader.replace(
+      /gl_FragColor = vec4\( color, opacity \* \( 1\.0 - getShadowMask\(\) \) \);/,
+      "gl_FragColor = vec4( mix( bg, color, opacity * ( 1.0 - getShadowMask() ) ), 1.0 );");
+  };
+  const table = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), tableMat);
   table.rotation.x = -Math.PI / 2;
+  table.receiveShadow = true;
   scene.add(table);
-  const shadowSheet = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.ShadowMaterial({ opacity: 0.42 }));
-  shadowSheet.rotation.x = -Math.PI / 2;
-  shadowSheet.position.y = 0.0003;
-  shadowSheet.receiveShadow = true;
-  scene.add(shadowSheet);
 
   // ---------- the cookie ----------
   const gltf = await new GLTFLoader().loadAsync("models/Cookie.glb");
@@ -156,29 +168,53 @@ async function start() {
     return { side, g, m, local, world };
   });
 
-  const G = 9.81, G_MINI = 9.81 * 0.4;                     // minis fall slower than life, so you can watch them
-  // ---------- mini cookies: the same cookie, simplified, drawn as one instanced batch ----------
-  const miniGltf = await new GLTFLoader().loadAsync("models/MiniCookie.glb");
-  const KM = 0.34;                                          // mini size vs the big cookie
-  const rm = R * KM, hm = h * KM;
-  const MAX = window.innerWidth < 760 ? 170 : 300;
-  const parts = [];
-  {
-    const root = miniGltf.scene;
-    root.updateMatrixWorld(true);
-    const c = new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3());
-    const shift = new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z);
-    root.traverse((o) => {
-      if (!o.isMesh) return;
-      const im = new THREE.InstancedMesh(o.geometry, o.material, MAX);
-      im.castShadow = true; im.receiveShadow = true;
-      im.count = 0;
-      im.frustumCulled = false;
-      scene.add(im);
-      parts.push({ im, name: o.userData.name || o.name, local: shift.clone().multiply(o.matrixWorld) });
-    });
+  const G = 9.81, G_MINI = 9.81 * 0.4;                     // the ice falls slower than life, so you can watch it
+  // ---------- ice cubes: one rounded, slightly melted cube, drawn as one instanced batch ----------
+  const A = 0.011;                                          // half-size: a 2.2 cm cube
+  const rm = A * 1.2, hm = A * 1.9;                         // footprint and height used by the pile
+  const MAX = window.innerWidth < 760 ? 130 : 220;
+  function iceGeometry() {
+    const r = A * 0.32, seg = 10, inner = A - r;
+    let g = new THREE.BoxGeometry(2 * A, 2 * A, 2 * A, seg, seg, seg);
+    g.deleteAttribute("normal"); g.deleteAttribute("uv");
+    g = mergeVertices(g);
+    const p = g.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3();
+    const ph = Array.from({ length: 6 }, () => Math.random() * 6.28);
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      c.set(clamp(v.x, -inner, inner), clamp(v.y, -inner, inner), clamp(v.z, -inner, inner));
+      v.sub(c).normalize();
+      // melted: a soft, uneven skin over a rounded cube
+      const k = 1 + 0.07 * Math.sin(v.x * 3 + c.y * 300 + ph[0]) * Math.sin(v.z * 3 + c.x * 260 + ph[1])
+                  + 0.05 * Math.sin(c.z * 420 + ph[2]) * Math.cos(c.y * 380 + ph[3]);
+      v.multiplyScalar(r * k).add(c);
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    g.computeVertexNormals();
+    return g;
   }
-  const bodyPart = parts.find((p) => /Body/.test(p.name)) ?? parts[0];
+  // clear ice: refracts what is behind it, a faint blue in the thick parts, crisp highlights
+  const iceMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, transmission: 1, thickness: 0.03, ior: 1.31, roughness: 0.02, dispersion: 0.4,
+    attenuationColor: new THREE.Color(0xd3e5f1), attenuationDistance: 0.14,
+    specularIntensity: 1, envMapIntensity: 0.7,
+  });
+  // against a plain background clear ice is read by its edges: light bends away there,
+  // so the rim goes darker and cooler, with a thin bright line right at the silhouette
+  iceMat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace("#include <opaque_fragment>", `#include <opaque_fragment>
+      {
+        float f = 1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0);
+        gl_FragColor.rgb *= mix(vec3(1.0), vec3(0.62, 0.70, 0.78), pow(f, 1.7));
+        gl_FragColor.rgb += vec3(0.85, 0.93, 1.0) * 0.35 * pow(f, 7.0);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.97, 0.985, 1.0), 0.16 * pow(1.0 - f, 3.0));   // a cloudy core
+      }`);
+  };
+  const iceIM = new THREE.InstancedMesh(iceGeometry(), iceMat, MAX);
+  iceIM.castShadow = true; iceIM.receiveShadow = true;
+  iceIM.count = 0;
+  iceIM.frustumCulled = false;
+  scene.add(iceIM);
 
   // the pile is a height map of the table, 4 mm cells: each landed mini stamps its top into it,
   // and the next mini lands on whatever is highest under it
@@ -191,7 +227,7 @@ async function start() {
   };
   // 13 points across a mini's underside
   const SX = [0], SZ = [0];
-  for (let j = 0; j < 6; j++) { const a = (j / 6) * Math.PI * 2; SX.push(Math.cos(a) * 0.5, Math.cos(a + 0.5) * 0.9); SZ.push(Math.sin(a) * 0.5, Math.sin(a + 0.5) * 0.9); }
+  for (let j = 0; j < 6; j++) { const a = (j / 6) * Math.PI * 2; SX.push(Math.cos(a) * 0.5, Math.cos(a + 0.5) * 1.05); SZ.push(Math.sin(a) * 0.5, Math.sin(a + 0.5) * 1.05); }
   let SXX = 0; for (const v of SX) SXX += v * v;
   const bigReady = () => s.landed && open < 0.02 && openTarget === 0;
   const fit = { rest: 0, gx: 0, gz: 0, steep: 0, big: false };
@@ -205,8 +241,8 @@ async function start() {
       let y = n < 0 ? 0 : pile[n];
       if (ready) {
         const d = Math.hypot(px - s.x, pz);
-        if (d < R * 0.95) {
-          const top = Math.max(s.y + h / 2 - (d / R) ** 2 * h * 0.2, n < 0 ? 0 : onTop[n]);
+        if (d < R * 1.02) {
+          const top = Math.max(s.y + h / 2 - (d / R) ** 4 * h * 0.35, n < 0 ? 0 : onTop[n]);
           if (top > y) { y = top; bigs++; }
         }
       }
@@ -260,6 +296,8 @@ async function start() {
         w: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(14),
         landed: false, bounced: false, slides: 0, gx: 0, gz: 0, big: false, yaw: Math.random() * Math.PI * 2,
         rest: new THREE.Quaternion(), settle: 0, scale: 1, dying: false,
+        sx: 0.88 + Math.random() * 0.14, sy: 0.84 + Math.random() * 0.12, sz: 0.88 + Math.random() * 0.14,
+        fy: 0, fgx: 0, fgz: 0,
       };
       if (reduceMotion) { const f = surface(m.x, m.z); land(m, f, 0); }
       minis.push(m);
@@ -273,10 +311,13 @@ async function start() {
     m.rest.setFromUnitVectors(UP, va).multiply(qb.setFromAxisAngle(UP, m.yaw));
     if (reduceMotion) m.q.copy(m.rest);
     stamp(m);
-    if (impact > 0.5 && Math.random() < 0.35) {
-      const [cx, cy] = toScreen(va.set(m.x, m.y, m.z));
-      burst(cx, cy, 3, 0.35);
-    }
+    if (impact > 0.3 && !m.bounced) clink(m, impact);
+  }
+  // a few glints of water fly off where a cube hits
+  function clink(m, impact) {
+    if (Math.random() > 0.5) return;
+    const [cx, cy] = toScreen(va.set(m.x, m.y, m.z));
+    burst(cx, cy, 3 + Math.round(impact * 3), 0.4, "drop");
   }
   function stepMinis(dt) {
     for (const m of minis) {
@@ -286,13 +327,19 @@ async function start() {
       m.vx *= Math.pow(0.3, dt); m.vz *= Math.pow(0.3, dt);
       qa.setFromAxisAngle(va.copy(m.w).normalize(), m.w.length() * dt);
       m.q.premultiply(qa);
-      if (m.vy > 0) continue;
       const f = surface(m.x, m.z);
+      m.fy = f.rest - hm / 2; m.fgx = f.gx; m.fgz = f.gz;
+      if (m.vy > 0) continue;
       if (m.y > f.rest) continue;
       // too steep to stay: it slides off downhill and keeps falling
       if (f.steep > 0.95 && m.slides < 5) { m.slides++; m.x -= f.gx / f.steep * rm * 0.5; m.z -= f.gz / f.steep * rm * 0.5; continue; }
       const impact = -m.vy;
-      if (!m.bounced && impact > 0.45) { m.bounced = true; m.y = f.rest; m.vy = impact * 0.28; m.w.multiplyScalar(0.5); continue; }
+      if (!m.bounced && impact > 0.45) {
+        m.bounced = true; m.y = f.rest; m.vy = impact * 0.32; m.w.multiplyScalar(0.6);
+        m.vx += (Math.random() - 0.5) * 0.25 - f.gx * 0.4; m.vz += (Math.random() - 0.5) * 0.25 - f.gz * 0.4;   // skids on landing
+        clink(m, impact);
+        continue;
+      }
       land(m, f, impact);
     }
   }
@@ -398,7 +445,7 @@ async function start() {
     const r = stage.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObject(bodyPart.im, false);
+    const hits = ray.intersectObject(iceIM, false);
     if (!hits.length) return;
     const p = hits[0].point;
     let n = 0;
@@ -481,15 +528,16 @@ async function start() {
     aimCamera(qs, camX);
     key.target.position.set(0, look.y, 0);
     key.position.set(-0.25, look.y + 1.1, 0.45);
-    // minis: one matrix per mini, shared by its parts
+    // ice cubes: each a little different in size and proportion
     for (let i = 0; i < minis.length; i++) {
       const m = minis[i];
       if (m.landed && m.settle < 1) m.q.slerp(m.rest, Math.min(1, m.settle * 0.6 + 0.15));
-      const sc = KM * Math.max(0.001, easeOut(clamp(m.scale)));
-      mM.compose(vP.set(m.x, m.y, m.z), m.q, vS.set(sc, sc, sc));
-      for (const p of parts) p.im.setMatrixAt(i, mP.multiplyMatrices(mM, p.local));
+      const sc = Math.max(0.001, easeOut(clamp(m.scale)));
+      mM.compose(vP.set(m.x, m.y, m.z), m.q, vS.set(m.sx * sc, m.sy * sc, m.sz * sc));
+      iceIM.setMatrixAt(i, mM);
     }
-    for (const p of parts) { p.im.count = minis.length; p.im.instanceMatrix.needsUpdate = true; }
+    iceIM.count = minis.length;
+    iceIM.instanceMatrix.needsUpdate = true;
     // break: two clipped halves part a little and tip up
     open += (openTarget - open) * Math.min(1, dt * 5);
     const e = easeOut(clamp(open));
