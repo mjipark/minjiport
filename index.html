@@ -8,7 +8,7 @@
   <meta name="description" content="Minji Park — designer and storyteller who grew up between Korea and Thailand. Brand, visual design and AI-assisted work.">
   <link rel="preload" href="fonts/manrope-latin-200-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
-  <link rel="stylesheet" href="recipe.css">
+  <link rel="stylesheet" href="drop.css">
 </head>
 
 <body>
@@ -28,123 +28,20 @@
     </nav>
   </header>
 
-  <!-- ============ THE RECIPE ============ -->
-  <!-- Minji described as a cookie recipe. One tall section with a sticky stage:
-       scrolling drives each step (egg, flour, sugar, chocolate, oven) into the bowl,
-       and the finished cookie breaks open on touch to show her name and contact.
-       Renders: AI product renders cut out of white; motion: recipe.js. -->
-  <section class="recipe" id="top" aria-label="A recipe for Minji">
+  <!-- ============ HERO: the cookie drop ============ -->
+  <!-- One photoreal cookie falls onto the page and lands with physics (cookie-drop.js).
+       Touch it and it breaks in two to show the intro. Without WebGL, the photo drops instead. -->
+  <section class="drop" id="top" aria-label="Minji Park">
     <h1 class="sr-only">Minji Park, designer and storyteller: portfolio</h1>
-    <div class="recipe__stage" id="stage">
-      <canvas class="recipe__gl" id="gl" aria-hidden="true"></canvas>
-      <canvas class="recipe__fx" id="fx" aria-hidden="true"></canvas>
-
-      <!-- objects (positioned by recipe.js) -->
-      <div class="obj obj--bowltop" data-obj="bowlTop">
-        <div class="bowl__inner" data-magnetic="0.08">
-          <img src="images/recipe/bowl-top.webp" alt="">
-        </div>
-      </div>
-      <img class="obj" data-obj="bowlSide" src="images/recipe/bowl-side.webp" alt="">
-      <img class="obj" data-obj="dough" src="images/recipe/dough.webp" alt="">
-      <img class="obj" data-obj="egg" src="images/recipe/egg.webp" alt="">
-      <img class="obj" data-obj="eggCracked" src="images/recipe/egg-cracked.webp" alt="">
-      <div class="obj obj--flour" data-obj="flour"><img src="images/recipe/flour.webp" alt=""></div>
-      <img class="obj" data-obj="sugar" src="images/recipe/sugar.webp" alt="">
-      <img class="obj" data-obj="choc" src="images/recipe/chocolate.webp" alt="">
-      <!-- the bowl's front wall, drawn over falling ingredients so they drop *into* it -->
-      <img class="obj obj--front" data-obj="bowlFront" src="images/recipe/bowl-side.webp" alt="">
-      <img class="obj" data-obj="oven" src="images/recipe/oven.webp" alt="">
-
-      <!-- the finished cookie: two halves that break apart on touch -->
-      <div class="obj cookie" data-obj="cookie">
-        <div class="cookie__reveal" id="reveal" aria-live="polite">
-          <p class="label">Fresh out of the oven</p>
-          <p class="cookie__line">Designer &amp; storyteller between Korea and Thailand. Open to brand and communication roles.</p>
-          <p class="cookie__links">
-            <a href="mailto:mj.minjipark@gmail.com" data-magnetic="0.25">Email</a>
-            <a href="https://linkedin.com/in/minjipark-profile" target="_blank" rel="noopener" data-magnetic="0.25">LinkedIn ↗</a>
-            <a href="#work" data-magnetic="0.25">See the work ↓</a>
-          </p>
-        </div>
-        <canvas class="cookie__half" id="halfL" aria-hidden="true"></canvas>
-        <canvas class="cookie__half" id="halfR" aria-hidden="true"></canvas>
-        <button class="cookie__hit" id="breakBtn" aria-controls="reveal" aria-expanded="false">
-          <span class="sr-only">Break the cookie to meet Minji</span>
-        </button>
-      </div>
-
-      <!-- hero: the recipe card (bottom right in the sketch) -->
-      <aside class="rcard rcard--hero" data-step="hero">
-        <p class="label">Recipe No. 01 — Portfolio 2026</p>
-        <h2 class="rcard__title">Ingredients</h2>
-        <ul class="ingr">
-          <li><span>1</span> egg <em>Korea ⇄ Thailand</em></li>
-          <li><span>2 cups</span> flour <em>Art &amp; Tech + CS</em></li>
-          <li><span>1 spoon</span> sugar <em>design</em></li>
-          <li><span>a handful</span> chocolate <em>projects</em></li>
-          <li><span>1</span> hot oven <em>work</em></li>
-        </ul>
-        <p class="rcard__foot label">Makes one Minji · Scroll to bake ↓</p>
-      </aside>
-
-      <!-- one card per step -->
-      <article class="rcard" data-step="egg">
-        <p class="label">01 — Egg</p>
-        <h2 class="rcard__title">Korea ⇄ Thailand</h2>
-        <p>Holds everything together. Korean family, grew up in Thailand. I switch between Korean, Thai and English
-          every day, so I design for people outside my own frame.</p>
-      </article>
-      <article class="rcard" data-step="flour">
-        <p class="label">02 — Flour</p>
-        <h2 class="rcard__title">The base</h2>
-        <p>Art &amp; Technology and Computer Science, double major at Sogang University. One half makes things look
-          right; the other makes them work.</p>
-      </article>
-      <article class="rcard" data-step="sugar">
-        <p class="label">03 — Sugar</p>
-        <h2 class="rcard__title">Design</h2>
-        <p>Adobe Certified Professional (Photoshop) and GTQ Level 1. As PR Department Head of H.U.G, I set the
-          Instagram plan, schedule and design style.</p>
-      </article>
-      <article class="rcard" data-step="choc">
-        <p class="label">04 — Chocolate chips</p>
-        <h2 class="rcard__title">Projects</h2>
-        <ul class="rcard__list">
-          <li><a href="#work">Ohm</a> — ATC exhibition, team leader</li>
-          <li><a href="#work">LUMA REEF</a> — a journaling reef</li>
-          <li><a href="#work">ELIGERE</a> — an AI stage play</li>
-          <li><a href="#work">Carrot</a> — UX research</li>
-        </ul>
-      </article>
-      <article class="rcard" data-step="mix">
-        <p class="label">05 — Mix</p>
-        <h2 class="rcard__title">Stir it together</h2>
-        <p>Korea and Thailand, art and code, design and people: everything above, folded into one dough.</p>
-      </article>
-      <article class="rcard" data-step="oven">
-        <p class="label">06 — Oven</p>
-        <h2 class="rcard__title">Work</h2>
-        <p>Administrative assistant at Sogang's Graduate School of MOT in 2026: admissions, events, the website, and
-          helping a professor work with AI. Plus 216 volunteer hours with H.U.G.</p>
-      </article>
-      <article class="rcard rcard--cookie" data-step="cookie">
-        <p class="label">07 — Cookie</p>
-        <h2 class="rcard__title">Ready.</h2>
-        <p>Touch the cookie to break it open.</p>
-      </article>
-
-      <!-- step rail -->
-      <ol class="rail" aria-label="Recipe steps">
-        <li><a href="#" data-goto="egg"><span>01</span> Egg</a></li>
-        <li><a href="#" data-goto="flour"><span>02</span> Flour</a></li>
-        <li><a href="#" data-goto="sugar"><span>03</span> Sugar</a></li>
-        <li><a href="#" data-goto="choc"><span>04</span> Chocolate</a></li>
-        <li><a href="#" data-goto="mix"><span>05</span> Mix</a></li>
-        <li><a href="#" data-goto="oven"><span>06</span> Oven</a></li>
-        <li><a href="#" data-goto="cookie"><span>07</span> Cookie</a></li>
-      </ol>
-      <p class="recipe__progress label" aria-hidden="true"><span id="pct">0</span>% baked</p>
+    <div class="drop__stage" id="dropStage">
+      <img class="drop__photo" src="images/recipe/cookie.webp" alt="" aria-hidden="true">
+      <canvas class="drop__gl" id="dropGl" aria-hidden="true"></canvas>
+      <canvas class="drop__fx" id="dropFx" aria-hidden="true"></canvas>
+      <button class="drop__hit" id="breakBtn" aria-pressed="false">
+        <span class="sr-only">Break the cookie</span>
+      </button>
+      <p class="drop__hint label" id="dropHint" aria-live="polite">Tap the cookie</p>
+      <a class="drop__cue label" href="#work">Scroll ↓</a>
     </div>
   </section>
 
@@ -336,7 +233,7 @@
   </section>
 
   <script type="module" src="site.js"></script>
-  <script type="module" src="recipe.js"></script>
+  <script type="module" src="cookie-drop.js"></script>
 </body>
 
 </html>
