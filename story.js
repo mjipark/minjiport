@@ -22,7 +22,6 @@ function put(o,x,y,w,rot=0,s=1,flip=1){
   if(o.w!==w){o.w=w;o.e.style.width=w+'px'}
   o.e.style.transform=`translate3d(${(x-o.ax*w).toFixed(1)}px,${(y-o.ay*w/o.r).toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg) scale(${(s*flip).toFixed(4)},${s.toFixed(4)})`;
 }
-const C=v=>v?'#151617':'#fbf7ee';
 const on=(e,v)=>{const s=v?'visible':'hidden';if(e._v!==s)e.style.visibility=e._v=s;return v};
 const R={mug:728/776,bowl:1348/900,whale:1418/620,zinnia:880/1000,pentstemon:778/1100,mary:632/1100,stewartia:774/1100};
 const stem={zinnia:[.48,1],pentstemon:[.47,1],mary:[.6,1],stewartia:[.62,1]};
@@ -43,14 +42,12 @@ const mug=img(G.mug,'mug',R.mug,.405,.125);
 const bloom=img(G.mug,'zinnia',R.zinnia,...stem.zinnia);
 const mugF=img(G.mug,'mug-front',R.mug,.405,.125);
 
-let vw,vh,tall,U,links=[...document.querySelectorAll('#stops a')];
+let vw,vh,tall,U;
 function size(){vw=film.clientWidth;vh=film.clientHeight;tall=vw<vh;U=tall?Math.min(vw*1.02,vh*.6):Math.min(vh*.98,vw*.58)}
 
 function render(n){
   /* n: screens scrolled. v: how far along the voyage */
   const v=seg(n,SAIL,SAIL+VOY);
-  /* B: are the chapter link's letters dark? They sit on the sea during the voyage */
-  let B=1;
   if(on(G.open,n<1.35)){
     const t=seg(n,0,1.35);
     for(const o of DRIFT){const w=o.k*U*(tall?.72:.82);put(o,vw*o.x-(t**1.15)*o.d*vw*1.5,vh*(tall?mix(.52,.93,(o.y-.6)/.33*.9+.05):o.y)-t*o.d*vh*.12,w,o===DRIFT[1]?0:-t*18*o.d)}
@@ -68,7 +65,6 @@ function render(n){
     shores.forEach((e,b)=>{const x=b?vw*(tall?.9:.93)+(1-v)*K:vw*.06-v*K;if(on(e,Math.abs(x-vw/2)<vw))e.style.transform=`translate3d(${x.toFixed(1)}px,${(wl+(1-tide)*vh*.75).toFixed(1)}px,0)`});
     for(const o of BANK){const z=tall?.6:1;put(o,o.x*vw*(tall?1.1:.62),-.07*vh,o.h*vh*z*.82*o.r,o.a)}
     const lt=seg(v,.36,.52);if(on(leap.e,lt>0&&lt<1))put(leap,vw*mix(1.02,.2,lt),wl+vh*(.1-.36*Math.sin(Math.PI*lt)),.55*U,22+mix(30,-36,lt));
-    if(tide>.7)B=0;
   }
   if(on(G.wave,n>.28&&n<5.4)){
     w3.style.transform=`translate3d(0,${(wl+vh*.045+((1-tide)*.75+sink*.5)*vh).toFixed(1)}px,0)`;w3.firstElementChild.style.transform=`translate3d(${(-((v*K*1.25)%(vw*.5))).toFixed(1)}px,0,0)`;
@@ -79,19 +75,13 @@ function render(n){
   const y=mix(mix(vh*(tall?.68:.72),wl-.25*U*sail,j),vh*.77,m)+Math.sin(v*31)*.012*U*sea,tilt=mix(-9,0,j)+Math.sin(v*23)*5*sea;
   put(mug,x,y,mw,tilt,s);put(mugF,x,y,mw,tilt,s);
   const gnd=G.mug.firstElementChild,rad=iris*Math.hypot(vw,vh),gy=y+.12*U*s;on(gnd,iris>0);gnd.style.clipPath=iris<1?`circle(${rad.toFixed(0)}px at ${x.toFixed(0)}px ${gy.toFixed(0)}px)`:'none';
-  if(rad>Math.hypot(x-vw*.08,gy-vh+30))B=1;
   const a=seg(n,.85,1.45),e=out(a),bx=x-.006*U*s,by=y+.14*U*s;
   if(on(bloom.e,a>0))put(bloom,mix(bx+.225*vw,bx,e),mix(by-.9*vh,by,e)-Math.sin(e*Math.PI)*.16*U,.62*U*R.zinnia,mix(-88,-13,e)+tilt+Math.sin(v*23-.9)*4*sea,s);
 
-  let now='';
   BEATS.forEach(([id,a,b])=>{
-    const e=$('#b-'+id),i1=a<0?1:seg(n,a,a+.144),o1=seg(n,b,b+.144),k=i1*(1-o1);if(n>=a)now=id;
+    const e=$('#b-'+id),i1=a<0?1:seg(n,a,a+.144),o1=seg(n,b,b+.144),k=i1*(1-o1);
     if(on(e,k>.01)){e.style.opacity=k.toFixed(3);e.style.transform=`translate3d(0,${((1-ease(i1))*30-ease(o1)*30).toFixed(1)}px,0)`}
   });
-  now='#b-'+now.replace(/\d/,'');
-  links.forEach(l=>{const c=l.getAttribute('href')===now;if(l._c!==c){l._c=c;c?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current')}});
-  on($('#stops'),n<5.5);
-  $('#stops').style.setProperty('--on',C(B));
 }
 
 const len=()=>story.offsetHeight-film.offsetHeight,aim=()=>{const p=clamp((scrollY-story.offsetTop)/len());return still.matches?REST.reduce((a,b)=>Math.abs(b-p)<Math.abs(a-p)?b:a):p};
@@ -110,10 +100,9 @@ new ResizeObserver(()=>{const w=vw,h=vh;size();if(w!==vw||h!==vh){last=-1;wake()
 /* long jumps go straight there; the film shouldn't race past */
 document.addEventListener('click',e=>{
   const a=e.target.closest?.('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey)return;
-  const i=BEATS.findIndex(b=>'#b-'+b[0]===a.getAttribute('href')),el=$(a.getAttribute('href'));if(!el)return;
+  const el=$(a.getAttribute('href'));if(!el)return;
   e.preventDefault();
-  if(i>=0)scrollTo({top:story.offsetTop+REST[i]*len(),behavior:'instant'});
-  else{el.scrollIntoView({behavior:Math.abs(el.getBoundingClientRect().top)>innerHeight*2?'instant':'auto'});history.replaceState(null,'',a.getAttribute('href'))}
+  el.scrollIntoView({behavior:Math.abs(el.getBoundingClientRect().top)>innerHeight*2?'instant':'auto'});history.replaceState(null,'',a.getAttribute('href'))
 });
 render(cur*LEN);wake();
 }

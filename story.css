@@ -41,9 +41,6 @@
 #b-land>*{max-width:none}
 #b-land h2{font-size:clamp(44px,7.6vw,150px);white-space:normal}
 
-#stops{inset:auto 0 0!important;display:flex;align-items:center;gap:clamp(14px,2vw,30px);height:60px;padding:0 max(var(--pad),6vw);font-size:15px;color:var(--on)}
-#stops a{display:flex;align-items:center;height:44px;text-decoration:none;white-space:nowrap}
-#stops a:hover,#stops [aria-current]{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1.5px}
 @media(max-aspect-ratio:1/1){
 .trip{padding-top:75svh!important}
 .wave i{width:300vw;background-size:50vw 100%}
@@ -51,8 +48,6 @@
 .beat{--l:var(--pad);justify-content:flex-start;padding:calc(var(--bar) + 20px) var(--pad) 0}
 #b-open h1{font-size:clamp(42px,12.4vw,104px)}
 }
-@media(max-aspect-ratio:1/1){#stops{padding:0 var(--pad)}}
-@media(max-width:480px){#stops{font-size:13.5px;gap:0;justify-content:space-between}}
 /* without the script the chapters simply read one after another */
 html:not(.js) #story{height:auto;margin:0}html:not(.js) #film{position:static;height:auto}html:not(.js) #film>:not(.beat){display:none}html:not(.js) .beat{position:static;padding:32px var(--pad);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){#film *{animation:none!important}}
