@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Minji moodboard</title>
-<meta name="claude:search" content="A zoomable visual moodboard of fifteen pictures, tagged by how they look and how they feel. Switch between a map where pictures with shared tags sit together, a grid and a calendar; filter by tag, search to rearrange the board, and open a picture for its palette, date and nearest neighbours. Minimal, editorial, pale grey. Also: image map, inspiration board, contact sheet.">
+<meta name="claude:search" content="A zoomable visual moodboard of pictures, tagged by how they look and how they feel. Switch between a map where pictures with shared tags sit together, a grid and a calendar; filter by tag, search to rearrange the board, and open a picture for its palette, details and nearest neighbours. Minimal, editorial, pale grey. Also: image map, inspiration board, contact sheet.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&display=swap">
 <style>
@@ -58,7 +58,7 @@ h1{font-weight:300;font-size:32px;line-height:1.05;letter-spacing:-.045em;margin
 .pic img{display:block;width:100%;height:auto;pointer-events:none;transition:opacity .25s}
 .pic b{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:calc(6px/var(--k,1));font-weight:500;font-size:calc(13px/var(--k,1));line-height:1.3;white-space:nowrap;opacity:0;transition:opacity .2s;background:var(--bg);padding:0 .3em}
 .map .pic:is(:hover,:focus-visible,.open) b{opacity:1;z-index:3}
-.grid .pic b{opacity:1;background:none;padding:0;left:0;transform:none;margin-top:12px;font-size:clamp(14px,calc(13px/var(--k,1)),26px)}
+.grid .pic b{opacity:1;white-space:normal;width:262px;line-height:1.2;background:none;padding:0;left:0;transform:none;margin-top:12px;font-size:clamp(14px,calc(13px/var(--k,1)),26px)}
 .pic:is(:hover,:focus-visible){z-index:4}
 .pic.off{opacity:.2}
 .cal .pic.off{opacity:0;pointer-events:none;visibility:hidden}
@@ -80,8 +80,8 @@ h1{font-weight:300;font-size:32px;line-height:1.05;letter-spacing:-.045em;margin
 #panel p{margin:0 0 18px}
 #pal{display:flex;height:44px;margin-bottom:20px}
 #pal i{flex:1}
-dl{display:grid;grid-template-columns:64px minmax(0,1fr);gap:9px 12px;margin:0;padding:16px 0;border-top:1px solid var(--line);font-size:14px}
-dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 12px;margin:0;padding:16px 0;border-top:1px solid var(--line);font-size:14px}
+dd a{color:inherit;text-underline-offset:3px}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
 .t{margin-right:14px;padding-block:1px}.t[aria-pressed=true]{font-weight:600}
 #near{border-top:1px solid var(--line);padding-top:14px}
 #near h3{font-size:14px;font-weight:400;color:var(--soft);margin:0 0 6px}
@@ -117,29 +117,11 @@ h1{font-size:28px}#views{justify-self:end;gap:18px}
 <div id="zoom" role="group" aria-label="Zoom"><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit" aria-label="Fit board to screen">Fit</button><button data-z="in" aria-label="Zoom in">+</button></div>
 </main>
 <aside id="panel" aria-label="Picture details" hidden></aside>
+<script src="pictures.js"></script>
 <script>
 {
-/* To add a picture: put the file in pictures/ and add an entry here.
-   look + feel are the tags; words are extra search terms; at is when it was added (Korean time). */
-const PICS=[
-{id:'ohm',t:'Ohm',n:'A seated figure and its reflection, stamped in speckled moss green on still water.',look:['green','grainy','lettered'],feel:['calm','airy','nostalgic'],words:'唵 poster exhibition atc meditation ink water ripple quiet zen',at:'2026-12-18 19:04',w:825,h:1100,W:1000,H:1333,f:'ohm.jpg',pal:['#d8dacf','#b7b2a1','#958c70','#7c7657','#595b3d']},
-{id:'hug-banner',t:'HUG, Fall 2025',n:'Persimmon branch, thatched roof and a big soft-green wordmark under a gridded sky.',look:['blue','golden','illustrated','lettered'],feel:['airy','playful','nostalgic'],words:'autumn banner instagram korea club hanok sky leaves cat',at:'2026-12-18 19:04',w:1100,h:489,W:1600,H:711,f:'hug-banner.jpg',pal:['#b0d3dc','#dcbe0b','#d7cda4','#c5a844','#a5a47e']},
-{id:'hug-guide',t:'Fall sky',n:'The same autumn scene stood upright, almost all of it left to the sky.',look:['blue','golden','illustrated'],feel:['airy','calm','nostalgic'],words:'autumn hug guide cover korea club hanok clouds leaves',at:'2026-12-18 19:04',w:778,h:1100,W:794,H:1123,f:'hug-guide.jpg',pal:['#b3d3db','#e0d1a0','#d8bb11','#c8ab5c','#896c39']},
-{id:'hug-sticker',t:'Korea Club sticker',n:'Two round faces hugging a globe, beside Seoul drawn in one green line.',look:['green','white','round','illustrated','lettered','sticker'],feel:['playful'],words:'hug seoul skyline tower pepero line badge logo',at:'2026-12-18 19:04',w:900,h:530,W:900,H:530,f:'hug-sticker.png',pal:['#ffffff','#b6cec4','#62a793','#a0a89a','#84715f']},
-{id:'minji-sticker',t:'Portrait sticker',n:'Black knit, long dark hair and a loose scissor-cut white edge.',look:['dark','white','sticker'],feel:['calm','playful'],words:'minji person face cutout photo',at:'2026-09-19 19:50',w:700,h:878,W:700,H:878,f:'minji-sticker.png',pal:['#1d191e','#fcfcfc','#eacabc','#c19787','#7b554b']},
-{id:'bowl-side',t:'Empty bowl, side',n:'Matte stoneware in one even grey. Nothing in it yet.',look:['grey','round'],feel:['calm'],words:'ceramic kitchen baking minimal quiet plain',at:'2026-12-18 20:00',w:958,h:594,W:1020,H:660,f:'bowl-side.webp',pal:['#bdbebb','#a6a5a3','#878682','#6f6e6a','#51504c']},
-{id:'bowl-top',t:'Empty bowl, above',n:'A plain circle with a soft crescent of light on the glaze.',look:['grey','round','glossy'],feel:['calm'],words:'ceramic kitchen baking minimal quiet plain circle',at:'2026-12-18 20:00',w:762,h:788,W:808,H:839,f:'bowl-top.webp',pal:['#dad9d7','#c2c1bd','#b4b3af','#9b9a96','#7c7b76']},
-{id:'egg',t:'Whole egg',n:'Warm brown shell, fine speckle, one smooth curve.',look:['golden','round'],feel:['calm','raw'],words:'shell orange brown food baking ingredient warm minimal',at:'2026-12-18 20:00',w:486,h:664,W:535,H:707,f:'egg.webp',pal:['#f3ad76','#df8a47','#ca7433','#bb7f59','#b25e26']},
-{id:'egg-cracked',t:'Cracked egg',n:'Torn shell and a bright yolk, caught halfway down.',look:['golden','glossy','jagged'],feel:['raw','in motion'],words:'yolk shell orange yellow food baking ingredient broken falling',at:'2026-12-18 20:00',w:707,h:764,W:747,H:804,f:'egg-cracked.webp',pal:['#f6efdf','#dcc4ae','#d89660','#f19d07','#ae6a3b']},
-{id:'flour',t:'Flour, falling',n:'A straight white pour from a steel cup, dissolving as it drops.',look:['white','grainy','metallic'],feel:['airy','raw','in motion'],words:'powder measuring cup food baking ingredient dust snow',at:'2026-12-18 20:00',w:468,h:1100,W:615,H:1200,f:'flour.webp',pal:['#eae7e1','#a8a29a','#817a70','#696259','#3b342b']},
-{id:'sugar',t:'Spoon of sugar',n:'Bright crystals tipping off polished steel.',look:['white','grey','grainy','glossy','metallic'],feel:['airy','raw','in motion'],words:'crystal spoon food baking ingredient sweet snow',at:'2026-12-18 20:00',w:930,h:822,W:971,H:863,f:'sugar.webp',pal:['#efefee','#c9c8c6','#b0afae','#818181','#676767']},
-{id:'chocolate',t:'Broken chocolate',n:'Rough blocks and glossy chips, flung apart.',look:['dark','jagged','glossy'],feel:['rich','raw','in motion'],words:'cocoa brown chips food baking ingredient sweet scattered',at:'2026-12-18 20:00',w:662,h:802,W:702,H:843,f:'chocolate.webp',pal:['#b38f82','#987162','#5e3e34','#351d16','#140603']},
-{id:'dough',t:'Cookie dough',n:'A heaped, sticky bowl with the spoon left standing in it.',look:['golden','round','grainy'],feel:['cosy','rich','playful'],words:'bowl wooden spoon food baking sweet messy warm brown',at:'2026-12-18 20:00',w:1030,h:893,W:1091,H:958,f:'dough.webp',pal:['#c5c1bb','#e4b172','#b87c39','#918980','#725f4f']},
-{id:'oven',t:'Oven, lit',n:'Cool brushed steel around a small amber room.',look:['grey','golden','metallic'],feel:['cosy'],words:'glow light kitchen food baking cookies warm orange',at:'2026-12-18 20:00',w:682,h:634,W:739,H:678,f:'oven.webp',pal:['#c7c7c7','#a2a3a4','#5a5856','#9a5923','#442e1e']},
-{id:'cookie',t:'The cookie',n:'Craggy golden edges and chocolate still melting.',look:['golden','dark','round','grainy'],feel:['cosy','rich'],words:'chocolate chip food baking baked sweet warm brown',at:'2026-12-18 20:00',w:802,h:736,W:846,H:781,f:'cookie.webp',pal:['#eecb9c','#e5a963','#c3793a','#894115','#622e17']}
-];
-const LOOK=['golden','dark','grey','white','green','blue','round','jagged','grainy','glossy','metallic','illustrated','lettered','sticker'],
-FEEL=['calm','airy','cosy','rich','raw','playful','nostalgic','in motion'];
+/* The pictures, their tags and dates live in pictures.js. */
+const PICS=SET.pics,LOOK=SET.look,FEEL=SET.feel;
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const $=s=>document.querySelector(s),el=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;if(t!=null)e.textContent=t;return e};
 const stage=$('#stage'),world=$('#world'),pics=$('#pics'),marks=$('#marks'),wires=$('#wires'),panel=$('#panel'),q=$('#q');
@@ -251,7 +233,7 @@ function words(on,k){
 }
 
 function layGrid(on,off){
-  const most=vw<600?2:vw<1000?4:6,cols=vw<600?2:Math.max(3,Math.ceil(on.length/Math.ceil(on.length/most))),cw=230,ch=220,gx=52,gy=86;
+  const most=vw<600?2:vw<1000?4:7,cols=vw<600?2:Math.max(3,Math.ceil(on.length/Math.ceil(on.length/most))),cw=230,ch=220,gx=52,gy=86;
   const put=(l,y,k)=>{l.forEach((p,i)=>{
     const r=Math.min(cw/p.w,ch/p.h)*k;p.S=p.w*r;p.T=p.h*r;
     p.X=(i%cols)*(cw+gx);p.Y=y+Math.floor(i/cols)*(ch+gy)+(ch-p.T)});return y+Math.ceil(l.length/cols)*(ch+gy)};
@@ -322,7 +304,7 @@ function wire(p){
 function chrome(on){
   document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));
   document.querySelectorAll('#tags button').forEach(b=>{const t=b.dataset.t,n=on.filter(p=>p.tags.includes(t)).length,sel=S.tags.has(t);b.setAttribute('aria-pressed',sel);b.disabled=!n&&!sel;b.lastChild.textContent=n});
-  $('#count').textContent=active()?`${on.length} of ${PICS.length} pictures`:`${PICS.length} pictures`;
+  $('#count').textContent=active()?`${on.length} of ${PICS.length} pictures`:`${PICS.length} pictures`+(SET.note&&vw>560?' · '+SET.note:'');
   $('#clear').hidden=!active();
   $('#none span').textContent=S.q.trim()?`Nothing here looks like “${S.q.trim()}”${S.tags.size?' with those tags':''}`:'No picture has all of those tags';
   document.querySelectorAll('.t').forEach(b=>b.setAttribute('aria-pressed',S.tags.has(b.dataset.t)));
@@ -402,7 +384,8 @@ function open(p,keepFocus){
   const nav=el('nav');nav.append(btn('Previous',()=>step(-1)),btn('Next',()=>step(1)),btn('Close',()=>close(true)));
   const pal=el('div');pal.id='pal';pal.setAttribute('role','img');pal.setAttribute('aria-label','Palette: '+p.pal.join(', '));p.pal.forEach(c=>{const i=el('i');i.style.background=c;i.title=c;pal.append(i)});
   const dl=el('dl'),row=(k,...v)=>{const d=el('dd');d.append(...v);dl.append(el('dt','',k),d)};
-  row('Looks',...p.look.map(tagBtn));row('Feels',...p.feel.map(tagBtn));row('Added',p.date);row('Size',`${p.W} × ${p.H}`);row('File',p.f);
+  row('Looks',...p.look.map(tagBtn));row('Feels',...p.feel.map(tagBtn));if(p.by)row('By',p.by);if(p.made)row('Made',p.made);if(p.of)row('Medium',p.of);row(SET.dateLabel,p.date);if(p.W)row('Size',`${p.W} × ${p.H}`);if(p.f)row('File',p.f);
+  if(p.link){const a=el('a','',p.from);a.href=p.link;a.target='_blank';a.rel='noopener';row('Source',a)}
   const near=el('div');near.id='near';near.append(el('h3','','Sits near'));
   nearest(p,3).forEach(o=>{const b=el('button'),i=el('img'),s=el('span');i.src='pictures/'+o.id+'.webp';i.alt='';s.append(o.t,el('small','',shared(p,o).join(', ')));b.append(i,s);b.onclick=()=>{if(!order.includes(o)){S.tags.clear();S.q=q.value='';arrange(false)}open(o)};near.append(b)});
   panel.append(nav,el('h2','',p.t),el('p','',p.n),pal,dl,near);
