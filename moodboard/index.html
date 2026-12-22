@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Minji moodboard</title>
+<meta name="claude:search" content="A zoomable visual moodboard of fifteen pictures, tagged by how they look and how they feel. Switch between a map where pictures with shared tags sit together, a grid and a calendar; filter by tag, search to rearrange the board, and open a picture for its palette, date and nearest neighbours. Minimal, editorial, pale grey. Also: image map, inspiration board, contact sheet.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ececee,#36373a);--ink:light-dark(#151617,#f4f4f5);--soft:light-dark(#5d5f64,#bcbdc2);--line:light-dark(#d0d1d5,#505156);--wire:light-dark(#a3a5ab,#777980)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Manrope,"Apple SD Gothic Neo",system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/196px minmax(0,1fr) auto;overflow:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0}
+button{cursor:pointer;text-align:start}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+
+header{grid-column:1/-1;display:grid;grid-template-columns:172px auto minmax(0,1fr);align-items:center;gap:0 24px;padding:0 24px;height:84px;border-bottom:1px solid var(--line)}
+h1{font-weight:300;font-size:32px;line-height:1.05;letter-spacing:-.045em;margin:0}
+#views{display:flex;gap:24px}
+#views button{height:44px;font-size:16px;color:var(--soft)}
+#views button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:1.5px}
+#find{justify-self:end;width:min(100%,320px);display:flex;align-items:center;border-bottom:1px solid var(--ink)}
+#q{flex:1;height:44px;font-size:16px;outline:0;appearance:none}
+#q::placeholder{color:var(--soft);opacity:1}
+#q::-webkit-search-cancel-button{display:none}
+#find:focus-within{box-shadow:0 1px 0 var(--ink)}
+#clear{height:44px;padding-left:12px;font-size:14px;color:var(--soft)}
+
+#tags{padding:18px 24px 20px;border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:none}
+#tags h2{font-size:14px;font-weight:400;color:var(--soft);margin:0 0 4px}
+#tags div+h2{margin-top:16px}
+#tags button{display:flex;justify-content:space-between;width:100%;padding:1.5px 0;font-size:15px;line-height:1.45}
+#tags i{font-style:normal}
+#tags button span{color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+#tags button:hover i,#tags button[aria-pressed=true] i{text-decoration:underline;text-underline-offset:4px}
+#tags button[aria-pressed=true]{font-weight:600}
+#tags button:disabled{opacity:.38;cursor:default}#tags button:disabled i{text-decoration:none}
+
+#stage{position:relative;overflow:clip;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+#wires{position:absolute;overflow:visible;width:1px;height:1px;pointer-events:none;transition:opacity .4s}
+#wires line{stroke:var(--wire);stroke-width:calc(1px/var(--k,1))}
+#wires .hot{stroke:var(--ink)}
+.moving #wires,.moving #marks{opacity:0;transition:none}
+#marks{transition:opacity .4s}
+.map.lit #marks{opacity:.25}.map.zoomed #marks{opacity:0}
+.mark{position:absolute;white-space:nowrap;pointer-events:none}
+.word{font-weight:300;letter-spacing:-.04em;line-height:1;color:var(--soft);transform:translate(-50%,-50%)}
+.month{font-weight:300;letter-spacing:-.04em;line-height:1}
+.dow,.day{color:var(--soft);font-size:clamp(13px,calc(13px/var(--k,1)),22px);line-height:1}
+.day.on{color:var(--ink);font-weight:600}
+.rule{position:absolute;height:0;border-top:1px solid var(--line)}
+.pic{position:absolute;left:0;top:0;cursor:inherit;transition:transform .95s cubic-bezier(.3,.75,.15,1),width .95s cubic-bezier(.3,.75,.15,1),opacity .45s}
+.pic img{display:block;width:100%;height:auto;pointer-events:none;transition:opacity .25s}
+.pic b{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:calc(6px/var(--k,1));font-weight:500;font-size:calc(13px/var(--k,1));line-height:1.3;white-space:nowrap;opacity:0;transition:opacity .2s;background:var(--bg);padding:0 .3em}
+.map .pic:is(:hover,:focus-visible,.open) b{opacity:1;z-index:3}
+.grid .pic b{opacity:1;background:none;padding:0;left:0;transform:none;margin-top:12px;font-size:clamp(14px,calc(13px/var(--k,1)),26px)}
+.pic:is(:hover,:focus-visible){z-index:4}
+.pic.off{opacity:.2}
+.cal .pic.off{opacity:0;pointer-events:none;visibility:hidden}
+.lit .pic:not(.near):not(.off) img{opacity:.3}
+#none{z-index:2;position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:8px;padding:24px;background:var(--bg);font-weight:300;font-size:26px;letter-spacing:-.03em;line-height:1.2;overflow-wrap:anywhere}
+#none button{font-size:15px;letter-spacing:0;font-weight:400;text-decoration:underline;text-underline-offset:4px;height:44px;text-align:center}
+#stage::after{content:'';position:absolute;inset:auto 0 0;height:52px;background:var(--bg);border-top:1px solid var(--line)}
+#zoom{position:absolute;z-index:1;right:12px;bottom:4px;display:flex;background:var(--bg);font-size:14px}
+#zoom button{height:44px;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+#zoom button:hover{text-decoration:underline;text-underline-offset:4px}
+#count{position:absolute;left:20px;bottom:4px;height:44px;line-height:44px;z-index:1;margin:0;font-size:14px;color:var(--soft);background:var(--bg);pointer-events:none}
+
+#panel{width:328px;border-left:1px solid var(--line);padding:8px 24px 28px;overflow-y:auto}
+#panel nav{display:flex;gap:18px;margin-bottom:8px}
+#panel nav button{height:44px;font-size:14px}
+#panel nav button:last-child{margin-left:auto}
+#panel nav button:hover,.t:hover{text-decoration:underline;text-underline-offset:4px}
+#panel h2{font-weight:300;font-size:32px;line-height:1.08;letter-spacing:-.04em;margin:0 0 10px}
+#panel p{margin:0 0 18px}
+#pal{display:flex;height:44px;margin-bottom:20px}
+#pal i{flex:1}
+dl{display:grid;grid-template-columns:64px minmax(0,1fr);gap:9px 12px;margin:0;padding:16px 0;border-top:1px solid var(--line);font-size:14px}
+dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+.t{margin-right:14px;padding-block:1px}.t[aria-pressed=true]{font-weight:600}
+#near{border-top:1px solid var(--line);padding-top:14px}
+#near h3{font-size:14px;font-weight:400;color:var(--soft);margin:0 0 6px}
+#near button{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:7px 0;font-size:15px;line-height:1.35}
+#near img{width:60px;height:52px;object-fit:contain}
+#near small{display:block;font-size:13px;color:var(--soft)}
+
+@media(max-width:860px){
+body{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}
+header{grid-template-columns:auto 1fr;height:auto;padding:12px 16px 4px;gap:4px 16px}
+h1{font-size:28px}#views{justify-self:end;gap:18px}
+#find{grid-column:1/-1;width:100%}
+#tags{display:flex;align-items:center;gap:18px;padding:0 16px;border:0;border-bottom:1px solid var(--line);overflow:auto hidden}
+#tags div{display:flex;gap:18px;flex:none}#tags h2,#tags div+h2{margin:0;flex:none}
+#tags button{width:auto;flex:none;gap:5px;height:44px;align-items:center}
+#panel{position:fixed;inset:auto 0 0;width:auto;height:54%;background:var(--bg);border:0;border-top:1px solid var(--ink);z-index:9;padding-inline:16px}
+#count{left:16px}#zoom{right:4px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>Moodboard</h1>
+<div id="views" role="group" aria-label="View"><button data-v="map">Map</button><button data-v="grid">Grid</button><button data-v="calendar">Calendar</button></div>
+<div id="find" role="search"><input id="q" type="search" placeholder="Search a look, a feeling, a thing" aria-label="Search pictures" autocomplete="off" spellcheck="false"><button id="clear" hidden>Clear</button></div>
+</header>
+<aside id="tags" aria-label="Filter by tag"></aside>
+<main id="stage" aria-label="Picture board">
+<div id="world"><svg id="wires" aria-hidden="true"></svg><div id="marks"></div><div id="pics"></div></div>
+<p id="count" role="status"></p>
+<div id="none" hidden><span></span><button>Show every picture</button></div>
+<div id="zoom" role="group" aria-label="Zoom"><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit" aria-label="Fit board to screen">Fit</button><button data-z="in" aria-label="Zoom in">+</button></div>
+</main>
+<aside id="panel" aria-label="Picture details" hidden></aside>
+<script>
+{
+/* To add a picture: put the file in pictures/ and add an entry here.
+   look + feel are the tags; words are extra search terms; at is when it was added (Korean time). */
+const PICS=[
+{id:'ohm',t:'Ohm',n:'A seated figure and its reflection, stamped in speckled moss green on still water.',look:['green','grainy','lettered'],feel:['calm','airy','nostalgic'],words:'唵 poster exhibition atc meditation ink water ripple quiet zen',at:'2026-12-18 19:04',w:825,h:1100,W:1000,H:1333,f:'ohm.jpg',pal:['#d8dacf','#b7b2a1','#958c70','#7c7657','#595b3d']},
+{id:'hug-banner',t:'HUG, Fall 2025',n:'Persimmon branch, thatched roof and a big soft-green wordmark under a gridded sky.',look:['blue','golden','illustrated','lettered'],feel:['airy','playful','nostalgic'],words:'autumn banner instagram korea club hanok sky leaves cat',at:'2026-12-18 19:04',w:1100,h:489,W:1600,H:711,f:'hug-banner.jpg',pal:['#b0d3dc','#dcbe0b','#d7cda4','#c5a844','#a5a47e']},
+{id:'hug-guide',t:'Fall sky',n:'The same autumn scene stood upright, almost all of it left to the sky.',look:['blue','golden','illustrated'],feel:['airy','calm','nostalgic'],words:'autumn hug guide cover korea club hanok clouds leaves',at:'2026-12-18 19:04',w:778,h:1100,W:794,H:1123,f:'hug-guide.jpg',pal:['#b3d3db','#e0d1a0','#d8bb11','#c8ab5c','#896c39']},
+{id:'hug-sticker',t:'Korea Club sticker',n:'Two round faces hugging a globe, beside Seoul drawn in one green line.',look:['green','white','round','illustrated','lettered','sticker'],feel:['playful'],words:'hug seoul skyline tower pepero line badge logo',at:'2026-12-18 19:04',w:900,h:530,W:900,H:530,f:'hug-sticker.png',pal:['#ffffff','#b6cec4','#62a793','#a0a89a','#84715f']},
+{id:'minji-sticker',t:'Portrait sticker',n:'Black knit, long dark hair and a loose scissor-cut white edge.',look:['dark','white','sticker'],feel:['calm','playful'],words:'minji person face cutout photo',at:'2026-09-19 19:50',w:700,h:878,W:700,H:878,f:'minji-sticker.png',pal:['#1d191e','#fcfcfc','#eacabc','#c19787','#7b554b']},
+{id:'bowl-side',t:'Empty bowl, side',n:'Matte stoneware in one even grey. Nothing in it yet.',look:['grey','round'],feel:['calm'],words:'ceramic kitchen baking minimal quiet plain',at:'2026-12-18 20:00',w:958,h:594,W:1020,H:660,f:'bowl-side.webp',pal:['#bdbebb','#a6a5a3','#878682','#6f6e6a','#51504c']},
+{id:'bowl-top',t:'Empty bowl, above',n:'A plain circle with a soft crescent of light on the glaze.',look:['grey','round','glossy'],feel:['calm'],words:'ceramic kitchen baking minimal quiet plain circle',at:'2026-12-18 20:00',w:762,h:788,W:808,H:839,f:'bowl-top.webp',pal:['#dad9d7','#c2c1bd','#b4b3af','#9b9a96','#7c7b76']},
+{id:'egg',t:'Whole egg',n:'Warm brown shell, fine speckle, one smooth curve.',look:['golden','round'],feel:['calm','raw'],words:'shell orange brown food baking ingredient warm minimal',at:'2026-12-18 20:00',w:486,h:664,W:535,H:707,f:'egg.webp',pal:['#f3ad76','#df8a47','#ca7433','#bb7f59','#b25e26']},
+{id:'egg-cracked',t:'Cracked egg',n:'Torn shell and a bright yolk, caught halfway down.',look:['golden','glossy','jagged'],feel:['raw','in motion'],words:'yolk shell orange yellow food baking ingredient broken falling',at:'2026-12-18 20:00',w:707,h:764,W:747,H:804,f:'egg-cracked.webp',pal:['#f6efdf','#dcc4ae','#d89660','#f19d07','#ae6a3b']},
+{id:'flour',t:'Flour, falling',n:'A straight white pour from a steel cup, dissolving as it drops.',look:['white','grainy','metallic'],feel:['airy','raw','in motion'],words:'powder measuring cup food baking ingredient dust snow',at:'2026-12-18 20:00',w:468,h:1100,W:615,H:1200,f:'flour.webp',pal:['#eae7e1','#a8a29a','#817a70','#696259','#3b342b']},
+{id:'sugar',t:'Spoon of sugar',n:'Bright crystals tipping off polished steel.',look:['white','grey','grainy','glossy','metallic'],feel:['airy','raw','in motion'],words:'crystal spoon food baking ingredient sweet snow',at:'2026-12-18 20:00',w:930,h:822,W:971,H:863,f:'sugar.webp',pal:['#efefee','#c9c8c6','#b0afae','#818181','#676767']},
+{id:'chocolate',t:'Broken chocolate',n:'Rough blocks and glossy chips, flung apart.',look:['dark','jagged','glossy'],feel:['rich','raw','in motion'],words:'cocoa brown chips food baking ingredient sweet scattered',at:'2026-12-18 20:00',w:662,h:802,W:702,H:843,f:'chocolate.webp',pal:['#b38f82','#987162','#5e3e34','#351d16','#140603']},
+{id:'dough',t:'Cookie dough',n:'A heaped, sticky bowl with the spoon left standing in it.',look:['golden','round','grainy'],feel:['cosy','rich','playful'],words:'bowl wooden spoon food baking sweet messy warm brown',at:'2026-12-18 20:00',w:1030,h:893,W:1091,H:958,f:'dough.webp',pal:['#c5c1bb','#e4b172','#b87c39','#918980','#725f4f']},
+{id:'oven',t:'Oven, lit',n:'Cool brushed steel around a small amber room.',look:['grey','golden','metallic'],feel:['cosy'],words:'glow light kitchen food baking cookies warm orange',at:'2026-12-18 20:00',w:682,h:634,W:739,H:678,f:'oven.webp',pal:['#c7c7c7','#a2a3a4','#5a5856','#9a5923','#442e1e']},
+{id:'cookie',t:'The cookie',n:'Craggy golden edges and chocolate still melting.',look:['golden','dark','round','grainy'],feel:['cosy','rich'],words:'chocolate chip food baking baked sweet warm brown',at:'2026-12-18 20:00',w:802,h:736,W:846,H:781,f:'cookie.webp',pal:['#eecb9c','#e5a963','#c3793a','#894115','#622e17']}
+];
+const LOOK=['golden','dark','grey','white','green','blue','round','jagged','grainy','glossy','metallic','illustrated','lettered','sticker'],
+FEEL=['calm','airy','cosy','rich','raw','playful','nostalgic','in motion'];
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const $=s=>document.querySelector(s),el=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;if(t!=null)e.textContent=t;return e};
+const stage=$('#stage'),world=$('#world'),pics=$('#pics'),marks=$('#marks'),wires=$('#wires'),panel=$('#panel'),q=$('#q');
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const S={view:'map',tags:new Set,q:'',open:null};
+let cam={x:0,y:0,k:1},fitK=1,box=null,order=[],vw=1,vh=1,links=[],free=false,moveT;
+
+PICS.forEach(p=>{
+  p.tags=[...p.look,...p.feel];
+  const [d]=p.at.split(' ');[p.y4,p.mo,p.da]=d.split('-').map(Number);
+  p.date=`${p.da} ${MON[p.mo-1]} ${p.y4}`;
+  p.hay=[[p.t,5],[p.tags.join(' '),4],[p.words,2],[p.n+' '+p.date,1]].map(([s,w])=>[s.toLowerCase().split(/[^\p{L}\p{N}]+/u),w]);
+  const b=el('button','pic'),i=el('img');i.src='pictures/'+p.id+'.webp';i.alt=p.n;i.width=p.w;i.height=p.h;i.draggable=false;
+  b.append(i,el('b','',p.t));b.setAttribute('aria-label',p.t);b.dataset.id=p.id;p.el=b;pics.append(b);
+});
+const by=Object.fromEntries(PICS.map(p=>[p.id,p]));
+
+/* Similarity: cosine over tags, with rarer tags counting for more. */
+const weight=t=>Math.log(1+PICS.length/PICS.filter(p=>p.tags.includes(t)).length);
+const W=Object.fromEntries([...LOOK,...FEEL].map(t=>[t,weight(t)]));
+const shared=(a,b)=>a.tags.filter(t=>b.tags.includes(t)),sum=ts=>ts.reduce((n,t)=>n+W[t]**2,0);
+const like=(a,b)=>sum(shared(a,b))/Math.sqrt(sum(a.tags)*sum(b.tags));
+const nearest=(p,n)=>PICS.filter(o=>o!==p&&shared(p,o).length).sort((a,b)=>like(p,b)-like(p,a)).slice(0,n);
+
+function score(p){
+  let total=0;
+  for(const w of S.q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)){
+    const s=Math.max(0,...p.hay.map(([ws,k])=>ws.includes(w)?k*2:ws.some(x=>x.startsWith(w))?k:0));
+    if(!s)return 0;total+=s;
+  }
+  return total||1;
+}
+const hasTags=p=>[...S.tags].every(t=>p.tags.includes(t));
+const active=()=>S.tags.size>0||S.q.trim()!=='';
+
+/* ---------- layouts: each sets p.X, p.Y (top left), p.S (width) ---------- */
+const areaSize=(p,a)=>{const r=p.w/p.h;p.S=Math.sqrt(a*r);p.T=p.S/r};
+function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+
+function layMap(on,off){
+  const asp=Math.min(1.7,Math.max(.62,vw/vh)),ax=Math.sqrt(asp),n=on.length;
+  on.forEach(p=>areaSize(p,205*205));
+  let best=null;
+  for(let run=1;run<=14;run++){
+    const r=rnd(run*7919),P=on.map(()=>({x:(r()-.5)*900,y:(r()-.5)*900}));
+    for(let it=0;it<420;it++){
+      const f=.1*(1-it/440);
+      for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+        const s=like(on[i],on[j]),want=190+680*(1-s)**1.6,dx=P[j].x-P[i].x,dy=P[j].y-P[i].y,d=Math.hypot(dx,dy)||1,m=(d-want)/d*f*(s>0?.35+s*2:.22);
+        P[i].x+=dx*m;P[i].y+=dy*m;P[j].x-=dx*m;P[j].y-=dy*m;
+      }
+    }
+    P.forEach(o=>{o.x*=ax;o.y/=ax});
+    const before=P.map(o=>({...o}));
+    for(let it=0;it<500;it++){
+      let hit=false;
+      for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+        const a=on[i],b=on[j],dx=P[j].x-P[i].x,dy=P[j].y-P[i].y,ox=(a.S+b.S)/2+34-Math.abs(dx),oy=(a.T+b.T)/2+38-Math.abs(dy);
+        if(ox>0&&oy>0){hit=true;if(ox<oy){const m=(dx<0?-1:1)*ox*.5;P[i].x-=m;P[j].x+=m}else{const m=(dy<0?-1:1)*oy*.5;P[i].y-=m;P[j].y+=m}}
+      }
+      if(!hit)break;
+      P.forEach(o=>{o.x*=.997;o.y*=.997});
+    }
+    /* keep the arrangement whose distances best match the tags */
+    let e=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const s=like(on[i],on[j]);e+=Math.hypot((P[j].x-P[i].x)/ax,(P[j].y-P[i].y)*ax)*s}
+    const xs=on.flatMap((p,i)=>[P[i].x-p.S/2,P[i].x+p.S/2]),ys=on.flatMap((p,i)=>[P[i].y-p.T/2,P[i].y+p.T/2]);
+    const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);
+    e*=1+.6*Math.max(w/vw,h/vh)/Math.sqrt(w*h/(vw*vh));
+    if(!best||e<best.e)best={e,P};
+  }
+  on.forEach((p,i)=>{p.X=best.P[i].x-p.S/2;p.Y=best.P[i].y-p.T/2});
+  const b=bounds(on);
+  /* everything else steps back to a ring around the matches */
+  const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,rx=(b.x1-b.x0)/2+300,ry=(b.y1-b.y0)/2+300;
+  off.forEach((p,i)=>{areaSize(p,120*120);const a=i/off.length*Math.PI*2-1.2;p.X=cx+Math.cos(a)*rx*1.15-p.S/2;p.Y=cy+Math.sin(a)*ry*1.05-p.T/2});
+  return b;
+}
+const bounds=l=>({x0:Math.min(...l.map(p=>p.X)),y0:Math.min(...l.map(p=>p.Y)),x1:Math.max(...l.map(p=>p.X+p.S)),y1:Math.max(...l.map(p=>p.Y+p.T))});
+
+/* Tag words on the map: tags whose pictures really ended up together, set in the nearest gap. */
+function words(on,k){
+  if(on.length<4)return;
+  const c0=fitCam(),V={x0:(8-c0.x)/k,y0:(8-c0.y)/k,x1:(vw-8-c0.x)/k,y1:(vh-58-c0.y)/k};
+  const edge=(p,x,y)=>Math.hypot(Math.max(p.X-x,0,x-p.X-p.S),Math.max(p.Y-y,0,y-p.Y-p.T));
+  const fs=(vw<600?20:26)/k,put=[],all=[...LOOK,...FEEL].filter(t=>!S.tags.has(t));
+  const c=p=>[p.X+p.S/2,p.Y+p.T/2];
+  const cand=all.map(t=>{const m=on.filter(p=>p.tags.includes(t));if(m.length<2||m.length>on.length*.5)return null;
+    const mx=m.reduce((s,p)=>s+c(p)[0],0)/m.length,my=m.reduce((s,p)=>s+c(p)[1],0)/m.length;
+    const spread=m.reduce((s,p)=>s+Math.hypot(c(p)[0]-mx,c(p)[1]-my),0)/m.length;
+    return{t,m,mx,my,v:spread/Math.sqrt(m.length)}}).filter(Boolean).sort((a,b)=>a.v-b.v);
+  const used=new Map;
+  for(const o of cand){
+    if(put.length>=(vw<600?4:7))break;
+    if(o.m.filter(p=>!used.has(p)).length<Math.min(2,o.m.length-1))continue;
+    const w=o.t.length*fs*.56+14/k,h=fs*1.15;let spot=null;
+    for(let r=0;r<330&&!spot;r+=14)for(let a=0;a<20&&!spot;a++){
+      const x=o.mx+Math.cos(a*.314)*r,y=o.my+Math.sin(a*.314)*r;
+      if(x-w/2<V.x0||x+w/2>V.x1||y-h/2<V.y0||y+h/2>V.y1)continue;
+      const close=[...on].sort((a,b)=>edge(a,x,y)-edge(b,x,y));
+      if(!close[0].tags.includes(o.t)||!close[1].tags.includes(o.t))continue;
+      const clash=(l,t,R,B)=>x+w/2>l&&x-w/2<R&&y+h/2>t&&y-h/2<B;
+      if(on.some(p=>clash(p.X-4,p.Y-4,p.X+p.S+4,p.Y+p.T+4))||put.some(p=>clash(p.x-p.w/2,p.y-p.h/2,p.x+p.w/2,p.y+p.h/2)))continue;
+      spot={x,y,w,h};
+    }
+    if(!spot)continue;
+    put.push(spot);o.m.forEach(p=>used.set(p,1));
+    const e=el('div','mark word',o.t);e.style.cssText=`left:${spot.x}px;top:${spot.y}px;font-size:${fs}px;background:var(--bg);padding:${2/k}px ${7/k}px`;marks.append(e);
+  }
+}
+
+function layGrid(on,off){
+  const most=vw<600?2:vw<1000?4:6,cols=vw<600?2:Math.max(3,Math.ceil(on.length/Math.ceil(on.length/most))),cw=230,ch=220,gx=52,gy=86;
+  const put=(l,y,k)=>{l.forEach((p,i)=>{
+    const r=Math.min(cw/p.w,ch/p.h)*k;p.S=p.w*r;p.T=p.h*r;
+    p.X=(i%cols)*(cw+gx);p.Y=y+Math.floor(i/cols)*(ch+gy)+(ch-p.T)});return y+Math.ceil(l.length/cols)*(ch+gy)};
+  const w=cols*(cw+gx)-gx;let y=put(on,0,1);
+  if(off.length&&on.length){const r=el('div','rule');r.style.cssText=`left:0;top:${y-6}px;width:${w}px`;marks.append(r);y+=34}
+  put(off,y,.7);
+  return{x0:0,y0:0,x1:w,y1:put(on,0,1)-gy+34};
+}
+
+function layCal(on,off){
+  const small=vw<700,months=[...new Set(on.map(p=>p.y4*12+p.mo-1))].sort((a,b)=>a-b),free=small?34:56,iw=small?86:112,per=small?1:3,gap=14;
+  let ox=0,oy=0,X1=0,Y1=0;
+  const mark=(c,t,x,y,s='')=>{const e=el('div','mark '+c,t);e.style.cssText=`left:${x}px;top:${y}px;${s}`;marks.append(e);return e};
+  for(const m of months){
+    const y=Math.floor(m/12),mo=m%12,first=(new Date(y,mo,1).getDay()+6)%7,days=new Date(y,mo+1,0).getDate(),rows=Math.ceil((first+days)/7);
+    const at={};on.filter(p=>p.y4===y&&p.mo-1===mo).sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0).forEach(p=>(at[p.da]??=[]).push(p));
+    const cw=Array(7).fill(free),rh=Array(rows).fill(free);
+    for(const d in at){
+      const i=first+ +d-1,c=i%7,r=Math.floor(i/7),l=at[d],n=Math.min(per+(small&&l.length>3?1:0),l.length),hs=Array(n).fill(0);
+      l.forEach(p=>{const big=l.length===1?1.35:1;p.S=iw*big*(p.h>p.w*1.8?.62:1);p.T=p.S*p.h/p.w;const k=hs.indexOf(Math.min(...hs));p.cx=k*(iw+gap);p.cy=hs[k];p.col=c;p.row=r;hs[k]+=p.T+gap});
+      cw[c]=Math.max(cw[c],n*(iw*(l.length===1?1.35:1)+gap)+gap);rh[r]=Math.max(rh[r],Math.max(...hs)+44);
+    }
+    const xs=[0],ys=[0];cw.forEach((v,i)=>xs.push(xs[i]+v));rh.forEach((v,i)=>ys.push(ys[i]+v));
+    const top=oy+104;
+    mark('month',`${MON[mo]} ${y}`,ox,oy,`font-size:44px`);
+    'MTWTFSS'.split('').forEach((d,i)=>mark('dow',d,ox+xs[i],oy+78));
+    for(let r=0;r<rows;r++){const e=el('div','rule');e.style.cssText=`left:${ox}px;top:${top+ys[r]}px;width:${xs[7]}px`;marks.append(e)}
+    for(let d=1;d<=days;d++){const i=first+d-1;mark('day'+(at[d]?' on':''),d,ox+xs[i%7],top+ys[Math.floor(i/7)]+10)}
+    Object.values(at).flat().forEach(p=>{p.X=ox+xs[p.col]+p.cx;p.Y=top+ys[p.row]+36+p.cy});
+    X1=Math.max(X1,ox+xs[7]);Y1=Math.max(Y1,top+ys[rows]);
+    if(small)oy=top+ys[rows]+70;else ox+=xs[7]+110;
+  }
+  off.forEach(p=>{p.X??=0;p.Y??=0;p.S??=80;p.T??=80});
+  return{x0:0,y0:0,x1:X1,y1:Y1};
+}
+
+/* ---------- drawing ---------- */
+function arrange(refit=true){
+  const hit=PICS.map(p=>({p,s:hasTags(p)?score(p):0}));
+  const on=hit.filter(o=>o.s>0).sort((a,b)=>S.q.trim()?b.s-a.s:0).map(o=>o.p),off=PICS.filter(p=>!on.includes(p));
+  order=on;marks.textContent='';wires.textContent='';links=[];
+  stage.className=S.view==='calendar'?'cal':S.view;
+  $('#none').hidden=on.length>0;
+  if(on.length){
+    box={map:layMap,grid:layGrid,calendar:layCal}[S.view](on,off);
+    fitK=fitCam().k;
+    if(S.view==='map'){
+      words(on,fitK);
+      on.forEach((a,i)=>on.slice(i+1).forEach(b=>{if(like(a,b)>.42)links.push([a,b])}));wire();
+    }
+    PICS.forEach(p=>{p.el.classList.toggle('off',!on.includes(p));p.el.style.width=p.S+'px';p.el.style.transform=`translate(${p.X}px,${p.Y}px)`;p.el.tabIndex=on.includes(p)?0:-1});
+    [...on,...off].forEach((p,i)=>{if(pics.children[i]!==p.el)pics.insertBefore(p.el,pics.children[i])});
+    stage.classList.add('moving');clearTimeout(moveT);moveT=setTimeout(()=>stage.classList.remove('moving'),still.matches?0:850);
+    if(refit){free=false;S.open&&on.includes(by[S.open])?look(by[S.open]):fly(fitCam())}
+  }
+  if(S.open&&!on.includes(by[S.open]))close();
+  stage.classList.toggle('zoomed',!!S.open);
+  chrome(on);keep();
+}
+function wire(p){
+  wires.textContent='';
+  const l=p?nearest(p,PICS.length).filter(o=>order.includes(o)&&like(p,o)>.25).map(o=>[p,o,1]):links;
+  for(const[a,b,h]of l){const e=document.createElementNS('http://www.w3.org/2000/svg','line');
+    e.setAttribute('x1',a.X+a.S/2);e.setAttribute('y1',a.Y+a.T/2);e.setAttribute('x2',b.X+b.S/2);e.setAttribute('y2',b.Y+b.T/2);if(h)e.setAttribute('class','hot');wires.append(e)}
+  stage.classList.toggle('lit',!!p);
+  PICS.forEach(o=>o.el.classList.toggle('near',!!p&&(o===p||l.some(x=>x[1]===o))));
+}
+function chrome(on){
+  document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));
+  document.querySelectorAll('#tags button').forEach(b=>{const t=b.dataset.t,n=on.filter(p=>p.tags.includes(t)).length,sel=S.tags.has(t);b.setAttribute('aria-pressed',sel);b.disabled=!n&&!sel;b.lastChild.textContent=n});
+  $('#count').textContent=active()?`${on.length} of ${PICS.length} pictures`:`${PICS.length} pictures`;
+  $('#clear').hidden=!active();
+  $('#none span').textContent=S.q.trim()?`Nothing here looks like “${S.q.trim()}”${S.tags.size?' with those tags':''}`:'No picture has all of those tags';
+  document.querySelectorAll('.t').forEach(b=>b.setAttribute('aria-pressed',S.tags.has(b.dataset.t)));
+}
+
+/* ---------- camera ---------- */
+let raf;
+const clampK=k=>Math.min(6,Math.max(Math.min(.12,fitK*.5),k));
+function paint(){world.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;world.style.setProperty('--k',cam.k)}
+function fly(to){
+  cancelAnimationFrame(raf);const from={...cam},t0=performance.now(),ms=still.matches?0:850;
+  const step=t=>{const u=ms?Math.min(1,Math.max(0,(t-t0)/ms)):1,e=1-(1-u)**3;
+    /* scale geometrically, so zooming feels even */
+    cam={k:from.k*(to.k/from.k)**e,x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e};paint();if(u<1)raf=requestAnimationFrame(step)};
+  ms?raf=requestAnimationFrame(step):step(t0);
+}
+function fitCam(){
+  const small=vw<600,pad=small?16:40,foot=small?64:80,w=box.x1-box.x0,h=box.y1-box.y0,sheet=small&&!panel.hidden?.4:1;
+  let k=Math.min((vw-pad*2)/w,(vh*sheet-pad-foot)/h,S.view==='map'?1.5:1.25);
+  /* long boards on a phone fit the width and scroll down */
+  if(small&&S.view!=='map')k=Math.min((vw-pad*2)/w,1.25);
+  const tall=h*k>vh*sheet-pad-foot+1;
+  return{k,x:(vw-w*k)/2-box.x0*k,y:tall?pad+8-box.y0*k:(pad+(vh*sheet-pad-foot-h*k)/2)-box.y0*k};
+}
+function look(p){
+  const sheet=panel.offsetParent===null&&!panel.hidden&&getComputedStyle(panel).position==='fixed',vis=sheet?Math.max(120,panel.getBoundingClientRect().top-stage.getBoundingClientRect().top):vh;
+  const k=Math.min(vw*.62/p.S,vis*(sheet?.8:.66)/p.T,2.6);free=true;
+  fly({k,x:vw/2-(p.X+p.S/2)*k,y:vis/2-(p.Y+p.T/2)*k});
+}
+function zoom(f,x=vw/2,y=vh/2,smooth){
+  const k=clampK(cam.k*f),r=k/cam.k,to={k,x:x-(x-cam.x)*r,y:y-(y-cam.y)*r};free=true;
+  if(smooth)fly(to);else{cancelAnimationFrame(raf);cam=to;paint()}
+}
+function pan(dx,dy,smooth){const to={k:cam.k,x:cam.x+dx,y:cam.y+dy};free=true;if(smooth)fly(to);else{cancelAnimationFrame(raf);cam=to;paint()}}
+stage.addEventListener('wheel',e=>{
+  e.preventDefault();const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  /* pinch or a mouse wheel zooms; two-finger scrolling pans */
+  const mouse=e.deltaMode===1||(!e.deltaX&&Number.isInteger(e.deltaY)&&Math.abs(e.deltaY)>=100);
+  if(e.ctrlKey||e.metaKey||mouse)zoom(Math.exp(-Math.max(-120,Math.min(120,e.deltaMode===1?e.deltaY*30:e.deltaY))*(mouse?.002:.01)),x,y);
+  else pan(-e.deltaX,-e.deltaY);
+},{passive:false});
+const pts=new Map;let moved=0,gap0=0,pinched=false;
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('#zoom,#none')||e.button)return;if(!pts.size){moved=0;pinched=false}pts.set(e.pointerId,[e.clientX,e.clientY]);gap0=0});
+addEventListener('pointermove',e=>{
+  const o=pts.get(e.pointerId);if(!o)return;
+  if(pts.size===1){
+    const dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);
+    if(moved>5){stage.classList.add('drag');pan(dx,dy)}
+    pts.set(e.pointerId,[e.clientX,e.clientY]);
+  }else{
+    const a0=[...pts.values()],mid0=[(a0[0][0]+a0[1][0])/2,(a0[0][1]+a0[1][1])/2];pts.set(e.pointerId,[e.clientX,e.clientY]);pinched=true;moved=99;
+    const a=[...pts.values()],g=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),r=stage.getBoundingClientRect(),mid=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2];
+    pan(mid[0]-mid0[0],mid[1]-mid0[1]);if(gap0)zoom(g/gap0,mid[0]-r.left,mid[1]-r.top);gap0=g;
+  }
+});
+const lift=e=>{pts.delete(e.pointerId);gap0=0;if(!pts.size)stage.classList.remove('drag')};
+addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
+stage.addEventListener('click',e=>{
+  if(e.detail&&moved>5)return;
+  const b=e.target.closest('.pic');
+  if(b){const p=by[b.dataset.id];if(b.classList.contains('off')){S.tags.clear();S.q=q.value='';S.open=null;arrange()}open(p)}
+  else if(!e.target.closest('#zoom,#none')&&S.open)close(true);
+});
+const hoverOn=e=>{const b=e.target.closest?.('.pic');if(S.view==='map'&&b&&!b.classList.contains('off')&&!pts.size)wire(by[b.dataset.id])};
+const hoverOff=()=>{if(S.view==='map')wire(S.open?by[S.open]:null)};
+pics.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')hoverOn(e)});pics.addEventListener('pointerout',hoverOff);
+pics.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')){hoverOn(e);const p=by[e.target.dataset.id],r=p.el.getBoundingClientRect(),s=stage.getBoundingClientRect();
+  if(r.left<s.left||r.right>s.right||r.top<s.top||r.bottom>s.bottom)fly({k:cam.k,x:vw/2-(p.X+p.S/2)*cam.k,y:vh/2-(p.Y+p.T/2)*cam.k})}});
+pics.addEventListener('focusout',hoverOff);
+
+/* ---------- details ---------- */
+const btn=(t,f)=>{const b=el('button','',t);b.onclick=f;return b};
+const tagBtn=t=>{const b=el('button','t',t);b.dataset.t=t;b.onclick=()=>toggle(t);return b};
+function open(p,keepFocus){
+  S.open=p.id;panel.hidden=false;PICS.forEach(o=>o.el.classList.toggle('open',o===p));
+  panel.textContent='';panel.scrollTop=0;
+  const nav=el('nav');nav.append(btn('Previous',()=>step(-1)),btn('Next',()=>step(1)),btn('Close',()=>close(true)));
+  const pal=el('div');pal.id='pal';pal.setAttribute('role','img');pal.setAttribute('aria-label','Palette: '+p.pal.join(', '));p.pal.forEach(c=>{const i=el('i');i.style.background=c;i.title=c;pal.append(i)});
+  const dl=el('dl'),row=(k,...v)=>{const d=el('dd');d.append(...v);dl.append(el('dt','',k),d)};
+  row('Looks',...p.look.map(tagBtn));row('Feels',...p.feel.map(tagBtn));row('Added',p.date);row('Size',`${p.W} × ${p.H}`);row('File',p.f);
+  const near=el('div');near.id='near';near.append(el('h3','','Sits near'));
+  nearest(p,3).forEach(o=>{const b=el('button'),i=el('img'),s=el('span');i.src='pictures/'+o.id+'.webp';i.alt='';s.append(o.t,el('small','',shared(p,o).join(', ')));b.append(i,s);b.onclick=()=>{if(!order.includes(o)){S.tags.clear();S.q=q.value='';arrange(false)}open(o)};near.append(b)});
+  panel.append(nav,el('h2','',p.t),el('p','',p.n),pal,dl,near);
+  measure();stage.classList.add('zoomed');look(p);if(S.view==='map')wire(p);chrome(order);keep();
+  if(!keepFocus)nav.lastChild.focus({preventScroll:true});
+}
+function close(refit){
+  const p=by[S.open];S.open=null;panel.hidden=true;stage.classList.remove('zoomed');PICS.forEach(o=>o.el.classList.remove('open'));measure();if(S.view==='map')wire();
+  if(refit){free=false;fly(fitCam());p?.el.focus({preventScroll:true})}keep();
+}
+function step(d){const i=order.indexOf(by[S.open]);open(order[(i+d+order.length)%order.length]);panel.querySelectorAll('nav button')[d<0?0:1].focus({preventScroll:true})}
+
+/* ---------- controls ---------- */
+const tagBox=$('#tags');
+[['Looks',LOOK],['Feels',FEEL]].forEach(([h,l])=>{const d=el('div');l.forEach(t=>{const b=el('button');b.dataset.t=t;b.append(el('i','',t),el('span'));b.onclick=()=>toggle(t);d.append(b)});tagBox.append(el('h2','',h),d)});
+function toggle(t){S.tags.has(t)?S.tags.delete(t):S.tags.add(t);if(S.open)close();arrange()}
+function reset(){S.tags.clear();S.q=q.value='';arrange()}
+function view(v){if(v===S.view)return;S.view=v;wire();try{history.replaceState(null,'','#'+v)}catch{}arrange()}
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+let wait;q.oninput=()=>{clearTimeout(wait);wait=setTimeout(()=>{S.q=q.value;if(S.open)close();arrange()},140)};
+$('#clear').onclick=()=>{reset();q.focus()};$('#none button').onclick=reset;
+$('#zoom').onclick=e=>{const z=e.target.dataset.z;if(z==='fit'){free=false;fly(fitCam())}else if(z)zoom(z==='in'?1.5:1/1.5,vw/2,vh/2,true)};
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(S.open)close(true);else if(active())reset();return}
+  if(e.target===q||e.ctrlKey||e.metaKey||e.altKey)return;
+  const d={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
+  if(d){if(S.open&&d[0]){e.preventDefault();step(-d[0])}else if(!panel.contains(e.target)&&!tagBox.contains(e.target)){e.preventDefault();pan(d[0]*140,d[1]*140,true)}}
+  else if(e.key==='/'){e.preventDefault();q.focus()}
+  else if(e.key==='+'||e.key==='=')zoom(1.5,vw/2,vh/2,true);else if(e.key==='-')zoom(1/1.5,vw/2,vh/2,true);else if(e.key==='0'){free=false;fly(fitCam())}
+});
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['map','grid','calendar'].includes(v))view(v)});
+
+function measure(){vw=stage.clientWidth||1;vh=stage.clientHeight||1}
+const state=()=>({view:S.view,tags:[...S.tags],q:q.value,open:S.open});
+function keep(){window.claude?.hot?.snapshot?.(state)}
+let sizeT,lastW=0,lastH=0;
+const ro=new ResizeObserver(()=>{measure();if(vw===lastW&&vh===lastH)return;const first=!lastW,wide=Math.abs(vw-lastW);lastW=vw;lastH=vh;if(first||(wide&&wide<=328&&panel.offsetWidth&&!free))return;clearTimeout(sizeT);sizeT=setTimeout(()=>{if(S.open)look(by[S.open]);else if(!free)arrange()},120)});
+function start(d){
+  const h=location.hash.slice(1),v=['map','grid','calendar'].includes(h)?h:d?.view;if(v)S.view=v;
+  (d?.tags||[]).forEach(t=>W[t]&&S.tags.add(t));if(d?.q)S.q=q.value=d.q;
+  measure();
+  /* open with the pictures together, then let them drift to their places */
+  PICS.forEach((p,i)=>{p.el.style.width='120px';p.el.style.transform=`translate(${(i%5)*24-110}px,${(i%3)*24-80}px)`});
+  cam={x:vw/2,y:vh/2,k:.8};paint();pics.getBoundingClientRect();
+  arrange();if(d?.open&&by[d.open])open(by[d.open],true);ro.observe(stage);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
