@@ -13,12 +13,15 @@
 <a class="me" href="index.html">Minji Park</a>
 <nav aria-label="Main"><a href="index.html#work">Work</a><a href="index.html#about">About</a><a href="resume.html">Resume</a><a href="hobbies.html" aria-current="page">Hobbies</a><a href="index.html#contact">Contact</a></nav>
 </header>
-<main class="off">
+<main id="off">
+<div id="things" aria-hidden="true"></div>
 <h1>Off the clock</h1>
-<section id="run"><h2>Running</h2><p>A slow, unbothered 5K most mornings. It's when I do my best thinking.</p></section>
-<section id="draw"><h2>Drawing</h2><p>No brief, no client, no undo button. Just color for the sake of it.</p></section>
-<section id="talk"><h2>Coffee &amp; friends</h2><p>Most of my best ideas get bounced around over coffee before they touch a screen.</p></section>
-<section id="snap"><h2>Photography</h2><p>Mostly street shots and bad light. The same instinct as design, just slower and quieter.</p></section>
+<div id="names">
+<section><h2><button type="button" aria-describedby="d0">Running</button></h2><p id="d0">A slow, unbothered 5K most mornings. It's when I do my best thinking.</p></section>
+<section><h2><button type="button" aria-describedby="d1">Drawing</button></h2><p id="d1">No brief, no client, no undo button. Just color for the sake of it.</p></section>
+<section><h2><button type="button" aria-describedby="d2">Coffee &amp; friends</button></h2><p id="d2">Most of my best ideas get bounced around over coffee before they touch a screen.</p></section>
+<section><h2><button type="button" aria-describedby="d3">Photography</button></h2><p id="d3">Mostly street shots and bad light. The same instinct as design, just slower and quieter.</p></section>
+</div>
 </main>
 <script src="hobbies.js"></script>
 </body>
