@@ -4,7 +4,7 @@ Plain HTML, CSS and JS. No build step; GitHub Pages serves it as is.
 
 ## Pages
 
-- `index.html`: the opening story, work board, project list, about, contact
+- `index.html`: the opening voyage, work board, project list, about, contact
 - `hug.html`, `ohm.html`, `carrot.html`, `eligere.html`, `luma-reef.html`: case studies
 - `resume.html` and `resume.pdf`. The PDF is printed from the page (Chrome, Print, Save as PDF); replace it with your own any time.
 - `project-1/2/4/5.html` only forward old links. `hobbies.html` still uses the old `style.css` and `script.js`.

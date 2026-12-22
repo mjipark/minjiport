@@ -1,10 +1,10 @@
-/* The opening story: one scroll through the five projects (story.js). */
-#story{height:1450vh;height:1450svh;margin-top:calc(-1*var(--bar))}
+/* The opening story: a short voyage that introduces Minji (story.js). */
+#story{height:710vh;height:710svh;margin-top:calc(-1*var(--bar))}
 #film{position:sticky;top:0;height:100vh;height:100svh;overflow:clip;background:var(--bg)}
 #film>*,#film .fit{position:absolute;inset:0}
 #film img{position:absolute;left:0;top:0;height:auto;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 #film img.fit{width:100%;height:100%;object-fit:cover}
-.top.over{background:none;border-color:transparent;color:var(--on)}.top.over nav{color:var(--on2)}
+.top.over{background:none;border-color:transparent}
 
 @font-face{font-family:Hello;font-weight:300;font-display:swap;src:url(fonts/hello-thai.woff2) format("woff2");unicode-range:U+0E00-0E7F}
 @font-face{font-family:Hello;font-weight:300;font-display:swap;src:url(fonts/hello-korean.woff2) format("woff2");unicode-range:U+AC00-D7AF}
@@ -23,21 +23,7 @@
 .shore::before{content:"";position:absolute;left:-36vw;top:-11vh;width:72vw;height:30vh;border-radius:50%;background:#1c4a34}
 .trip{justify-content:flex-start!important;align-items:center!important;text-align:center;padding:79svh var(--pad) 0!important}
 .trip p{margin:0!important;max-width:27em!important;font-size:clamp(20px,2.1vw,36px)!important;font-weight:300;letter-spacing:-.025em;line-height:1.3!important;text-wrap:balance!important}
-#s-hug .fit{background:#21439c}
-#s-ohm{background:#f1eee6}
-#storm i{background:#3b2c1c}
-#s-carrot{background:#95261d}
-#s-play{background:#0b0c0e}
-#s-play .orchard{opacity:.5}
-#s-play .shade{background:linear-gradient(90deg,rgba(8,9,11,.86),rgba(8,9,11,.1) 70%),linear-gradient(transparent 55%,rgba(8,9,11,.9))}
-#light{position:absolute;left:0;top:0;background:radial-gradient(closest-side,rgba(226,236,240,.62),rgba(200,215,222,.2) 62%,transparent)}
-#beam{position:absolute;left:0;top:0;background:linear-gradient(rgba(226,236,240,.32),rgba(226,236,240,.05));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%)}
-#s-land{background:var(--bg)}
-#s-sea>div{position:absolute;inset:0;height:112%;background:linear-gradient(#2f7fb4,#14508c 34%,#0a2c5c 72%,#071d42)}
-#s-sea svg{position:absolute;left:-10%;bottom:100%;width:120%;height:9vh;margin-bottom:-1px;display:block;fill:#2f7fb4;animation:swell 7s ease-in-out infinite alternate}
-#s-sea>div::after{content:"";position:absolute;inset:auto 0 1.8%;height:58px;background:linear-gradient(transparent,#071d42 45%)}
-#phone{position:absolute;left:0;top:0;border:solid #17110f;background:#a87f5a url(story/motif.webp);overflow:hidden}
-#phone::before{content:"";position:absolute;left:50%;top:2.2%;width:28%;height:3.4%;translate:-50%;border-radius:99px;background:#17110f}
+#s-mug .fit{background:var(--bg)}
 @keyframes swell{to{translate:7% 0}}
 @keyframes bob{to{translate:0 -14px;rotate:2deg}}
 @keyframes sway{from{rotate:-2deg}to{rotate:2.5deg}}
@@ -48,14 +34,10 @@
 
 .beat{--l:max(var(--pad),6vw);padding:calc(var(--bar) + 20px) 0 0 var(--l);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;pointer-events:none}
 .beat>*{max-width:min(35vw,560px)}
-.beat h2{font-size:clamp(52px,7.4vw,136px);margin-left:-.04em;white-space:nowrap;max-width:none}
-.beat p{font-size:clamp(18px,1.55vw,25px);line-height:1.45;margin-top:.9em;text-wrap:pretty}
-.beat a{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;margin-top:20px;font-size:17px;text-decoration:none;border-bottom:1px solid}
-.beat a:hover{border-bottom-width:2px}
 .lite{color:#fbf7ee}
 #b-open{justify-content:flex-start;padding:calc(var(--bar) + clamp(20px,4.4vh,60px)) var(--pad) 0}
 #b-open h1{font-size:clamp(42px,min(7.6vw,15vh),150px);max-width:10.5em}
-#b-land{justify-content:center;align-items:center;text-align:center;padding:0 var(--pad)}
+#b-land{justify-content:center;align-items:center;text-align:center;padding:0 var(--pad) 26svh}
 #b-land>*{max-width:none}
 #b-land h2{font-size:clamp(44px,7.6vw,150px);white-space:normal}
 
@@ -67,17 +49,10 @@
 .wave i{width:300vw;background-size:50vw 100%}
 .shore::before{left:-60vw;width:120vw}
 .beat{--l:var(--pad);justify-content:flex-start;padding:calc(var(--bar) + 20px) var(--pad) 0}
-.beat>*{max-width:33em}
-.beat h2{font-size:clamp(48px,13vw,110px)}
-.beat p{font-size:clamp(17px,2.6vw,22px);margin-top:.6em}
-.beat a{margin-top:8px}
 #b-open h1{font-size:clamp(42px,12.4vw,104px)}
 }
 @media(max-aspect-ratio:1/1){#stops{padding:0 var(--pad)}}
-@media(min-aspect-ratio:1/1){#s-sea>div::after{display:none}}
 @media(max-width:480px){#stops{font-size:13.5px;gap:0;justify-content:space-between}}
-@media(max-height:520px){.beat h2{font-size:44px}.beat p{font-size:15px}.beat a{margin-top:4px}}
 /* without the script the chapters simply read one after another */
 html:not(.js) #story{height:auto;margin:0}html:not(.js) #film{position:static;height:auto}html:not(.js) #film>:not(.beat){display:none}html:not(.js) .beat{position:static;padding:32px var(--pad);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){#film *{animation:none!important}}
-#s-drape img{width:50.2%!important;height:100%!important}#s-drape img:first-child{transform-origin:0 0}#s-drape img:last-child{left:auto!important;right:0;transform-origin:100% 0}
