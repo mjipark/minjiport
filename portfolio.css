@@ -2,7 +2,7 @@
 @font-face{font-family:Manrope;font-weight:300;font-display:swap;src:url(fonts/manrope-latin-300-normal.woff2) format("woff2")}
 @font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Manrope;font-weight:600;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format("woff2")}
-:root{color-scheme:light;--bg:#ececee;--ink:#151617;--soft:#5d5f64;--line:#d0d1d5;--wire:#a3a5ab;--bar:72px;--pad:clamp(16px,2.6vw,40px)}
+:root{color-scheme:light;--bg:#ececee;--ink:#151617;--soft:#5d5f64;--line:#d0d1d5;--bar:72px;--pad:clamp(16px,2.6vw,40px)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:var(--bar)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Manrope,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}

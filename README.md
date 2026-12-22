@@ -12,13 +12,13 @@ Plain HTML, CSS and JS. No build step; GitHub Pages serves it as is.
 ## Shared files
 
 - `portfolio.css`: type, colours, header, case studies, resume
-- `board.css`, `board.js`: the work board (map, grid, calendar, filter)
+- `board.css`, `board.js`: the work board, a zoomable map
 - `pictures.js`: the projects, in order, and every picture on the board with its tags
 
 ## Before sharing
 
 - Everything inside `<mark>` (highlighted yellow) is made-up sample copy. Replace it and delete the tag. To find what is left: `grep -c "<mark>" *.html`
-- The pictures are stand-ins from Smithsonian Open Access (CC0), and their dates in `pictures.js` are samples.
+- The pictures are stand-ins from Smithsonian Open Access (CC0).
 - Minji's own pictures are parked in `saved/minji/`.
 
 ## Run locally
