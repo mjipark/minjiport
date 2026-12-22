@@ -6,12 +6,12 @@ Plain HTML, CSS and JS. No build step; GitHub Pages serves it as is.
 
 - `index.html`: the opening voyage, work board, project list, about, contact
 - `hug.html`, `ohm.html`, `carrot.html`, `eligere.html`, `luma-reef.html`: case studies
-- `resume.html` and `resume.pdf`. The PDF is printed from the page (Chrome, Print, Save as PDF); replace it with your own any time.
+- `experience.html` and `resume.pdf` (`resume.html` only forwards old links). The PDF is printed from the page (Chrome, Print, Save as PDF); replace it with your own any time.
 - `project-1/2/4/5.html` only forward old links. The old `style.css`, `script.js` and `images/hobby-*.svg` are no longer used.
 
 ## Shared files
 
-- `portfolio.css`: type, colours, header, case studies, resume
+- `portfolio.css`: type, colours, header, case studies, experience
 - `board.css`, `board.js`: the work board, a zoomable map
 - `hobbies.css`, `hobbies.js`: the Hobbies page: cut-out objects drift around four names and gather by the one you point at. The list `THINGS` holds the pictures (`pictures/cut-*.webp`, Smithsonian Open Access, CC0)
 - `story.css`, `story.js`: the scroll story that opens the home page. `BEATS` at the top sets when each chapter's words come and go, `VOY` how long the voyage about Minji lasts; its cut-out pictures are in `story/`

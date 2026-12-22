@@ -80,7 +80,9 @@ h1,h2{font-weight:300;letter-spacing:-.045em;line-height:1.05;text-wrap:balance}
 .next:hover h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
 .next+.contact{border-top:1px solid #4a4b4f;padding-top:28px}.next+.contact .foot{margin-top:0}
 
-/* resume: also the source of resume.pdf */
+/* experience: printed, it is the source of resume.pdf */
+.onlyprint{display:none}
+.cv .get{display:inline-flex;align-items:center;min-height:44px;font-size:clamp(20px,2vw,26px);font-weight:300;letter-spacing:-.03em}
 .cv{max-width:860px;margin:0 auto;padding:clamp(32px,5vw,64px) var(--pad) 88px;font-size:16px;line-height:1.5}
 .cv h1{font-size:clamp(44px,6vw,72px)}
 .cv>p{margin-top:12px}
@@ -96,11 +98,13 @@ h1,h2{font-weight:300;letter-spacing:-.045em;line-height:1.05;text-wrap:balance}
 .pics{flex-wrap:wrap;align-items:flex-end}.pics div{flex:0 0 calc(50% - 6px)}
 }
 @media(max-width:430px){.top{gap:8px}.me{font-size:19px}.top nav{gap:10px}.top nav a{font-size:13.5px}}
-@media(max-width:370px){.me{font-size:17px}.top nav{gap:8px}.top nav a{font-size:12.5px}}
-@media(max-width:350px){.top nav{gap:6px}.me{font-size:15px}.top nav a{font-size:12px}}
+@media(max-width:400px){.me{font-size:18px}.top nav{gap:9px}.top nav a{font-size:12.8px}}
+@media(max-width:370px){.me{font-size:16px}.top nav{gap:7px}.top nav a{font-size:12.2px}}
+@media(max-width:350px){.top nav{gap:5px}.me{font-size:14px}.top nav a{font-size:11.5px}}
 @media print{
 @page{size:A4;margin:14mm 15mm}
-:root{--bg:#fff}.top,.noprint{display:none!important}
+:root{--bg:#fff}.top,.noprint{display:none!important}.onlyprint{display:block}h2 .onlyprint{display:inline}.name{margin:0!important;font-size:30pt;font-weight:300;letter-spacing:-.045em;line-height:1.05}
+.cv{display:flex;flex-direction:column}.cv section{order:1}.cv .edu{order:0;margin-top:9pt}
 .cv{padding:0;max-width:none;font-size:10.2pt;line-height:1.42}.cv h1{font-size:30pt}.cv section{grid-template-columns:30mm minmax(0,1fr);padding:9pt 0;margin-top:9pt}.cv h2,.cv .rows span{font-size:10.2pt}.cv .rows li{padding-bottom:7pt;break-inside:avoid}
 }
 /* big statements ink in word by word as they are read (motion.js) */
