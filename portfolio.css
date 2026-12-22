@@ -22,11 +22,6 @@ h1,h2{font-weight:300;letter-spacing:-.045em;line-height:1.05;text-wrap:balance}
 .top nav a{display:flex;align-items:center;height:44px;font-size:16px}
 .top nav a:hover,.top nav [aria-current]{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:1.5px}
 
-/* home: the one line everything else supports, with the work board filling the rest of the first screen */
-.first{display:flex;flex-direction:column;min-height:calc(100svh - var(--bar))}
-.say{padding:clamp(26px,3.4vw,52px) var(--pad) clamp(24px,3vw,46px);font-size:clamp(38px,4.7vw,92px)}
-.first .board{flex:1 0 auto;height:520px}
-
 .list{padding:clamp(48px,7vw,104px) var(--pad)}
 .list a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,3fr);gap:6px 32px;align-items:baseline;padding:20px 0 24px;border-top:1px solid var(--line);text-decoration:none}
 .list a:last-child{border-bottom:1px solid var(--line)}
@@ -48,11 +43,19 @@ h1,h2{font-weight:300;letter-spacing:-.045em;line-height:1.05;text-wrap:balance}
 .contact .mail{font-size:clamp(20px,2.4vw,32px);overflow-wrap:anywhere}
 .foot{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:clamp(56px,9vw,130px);font-size:15px}
 .foot span{margin-right:auto}
+.foot small{flex-basis:100%;font-size:14px;opacity:.72}
 
 /* case studies */
 .case{padding:0 var(--pad)}
-.case>header{padding:clamp(40px,6vw,92px) 0 clamp(28px,4vw,52px);display:grid;grid-template-columns:minmax(0,9fr) minmax(0,5fr);gap:24px 32px;align-items:end}
-.case h1{font-size:clamp(60px,12vw,190px);line-height:.92;margin-left:-.05em;grid-column:1/-1}
+.scene{margin:0 calc(-1*var(--pad));padding:clamp(40px,5vw,84px) var(--pad);min-height:min(78svh,760px);position:relative;overflow:clip;display:flex;flex-direction:column;justify-content:center;gap:26px}
+.scene>*{max-width:min(43vw,600px)}
+.lite{color:#fbf7ee}.lite dt{color:inherit!important;opacity:.72}
+.case h1{font-size:clamp(60px,9.4vw,168px);line-height:.95;margin-left:-.05em;white-space:nowrap;max-width:none}
+.prop{position:absolute;right:4vw;bottom:0;height:min(94%,40vw);aspect-ratio:1;max-width:none}
+.prop img{position:absolute;height:auto;transform-origin:50% 100%;transform:rotate(var(--a,0deg))}
+.phone{position:absolute;left:27%;top:7%;width:44%;height:86%;border:7px solid #17110f;border-radius:13% / 7%;background:#a87f5a url(story/motif.webp) 50% 50%/170% auto;transform:rotate(7deg)}
+.phone::before{content:"";position:absolute;left:36%;top:2.2%;width:28%;height:3.4%;border-radius:99px;background:#17110f}
+.spot{position:absolute;inset:0 4%;background:radial-gradient(50% 10% at 50% 93%,rgba(226,236,240,.6),transparent),linear-gradient(rgba(226,236,240,.3),rgba(226,236,240,.06)) 0 0/100% 93% no-repeat;clip-path:polygon(44% 0,56% 0,100% 93%,100% 100%,0 100%,0 93%)}
 .case .line{font-size:clamp(22px,2.4vw,34px);font-weight:300;letter-spacing:-.03em;line-height:1.25;max-width:24em}
 .case dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;margin:0;font-size:15px}
 .case dt{color:var(--soft)}.case dd{margin:0}
@@ -70,7 +73,9 @@ h1,h2{font-weight:300;letter-spacing:-.045em;line-height:1.05;text-wrap:balance}
 .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 32px}
 .nums b{display:block;font-weight:300;font-size:clamp(44px,5.4vw,84px);letter-spacing:-.055em;line-height:1}
 .nums span{display:block;margin-top:14px;color:var(--soft);font-size:15px;max-width:22ch}
-.next{display:block;padding:clamp(36px,5vw,72px) var(--pad);background:var(--ink);color:var(--bg);text-decoration:none}
+@view-transition{navigation:auto}
+.next{display:block;padding:clamp(36px,5vw,72px) var(--pad);background:var(--ink);color:#fbf7ee;text-decoration:none}
+.next.dark{color:var(--ink)}
 .next span{font-size:16px}.next h2{font-size:clamp(44px,8vw,124px)}
 .next:hover h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
 .next+.contact{border-top:1px solid #4a4b4f;padding-top:28px}.next+.contact .foot{margin-top:0}
@@ -86,7 +91,8 @@ h1,h2{font-weight:300;letter-spacing:-.045em;line-height:1.05;text-wrap:balance}
 
 @media(max-width:760px){
 .top{gap:12px}.me{font-size:22px}.top nav{gap:14px}.top nav a{font-size:15px}
-.list a,.about,.case>header,.part,.cv section{grid-template-columns:minmax(0,1fr)}
+.list a,.about,.part,.cv section{grid-template-columns:minmax(0,1fr)}
+.scene{min-height:0;justify-content:flex-start;gap:16px;padding-bottom:min(92vw,440px)}.scene>*{max-width:none}.prop{right:auto;left:50%;translate:-50%;height:min(84vw,410px)}
 .pics{flex-wrap:wrap;align-items:flex-end}.pics div{flex:0 0 calc(50% - 6px)}
 }
 @media(max-width:350px){.top nav{gap:10px}.me{font-size:19px}.top nav a{font-size:14px}}
@@ -95,4 +101,6 @@ h1,h2{font-weight:300;letter-spacing:-.045em;line-height:1.05;text-wrap:balance}
 :root{--bg:#fff}.top,.noprint{display:none!important}
 .cv{padding:0;max-width:none;font-size:10.2pt;line-height:1.42}.cv h1{font-size:30pt}.cv section{grid-template-columns:30mm minmax(0,1fr);padding:9pt 0;margin-top:9pt}.cv h2,.cv .rows span{font-size:10.2pt}.cv .rows li{padding-bottom:7pt;break-inside:avoid}
 }
+/* big statements ink in word by word as they are read (motion.js) */
+.ink span{opacity:var(--o,1)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

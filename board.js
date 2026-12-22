@@ -198,7 +198,9 @@ function start(d){
   /* open with the pictures together, then let them drift to their places */
   PICS.forEach((p,i)=>{p.el.style.width='120px';p.el.style.transform=`translate(${(i%5)*24-110}px,${(i%3)*24-80}px)`});
   cam={x:vw/2,y:vh/2,k:.8};paint();pics.getBoundingClientRect();
-  arrange();if(d?.open&&by[d.open])open(by[d.open],true);ro.observe(stage);
+  const go=()=>{measure();arrange();if(d?.open&&by[d.open])open(by[d.open],true);ro.observe(stage)};
+  if(still.matches||d?.open)return go();
+  const see=new IntersectionObserver(l=>{if(l.some(e=>e.isIntersecting)){see.disconnect();go()}},{threshold:.4});see.observe(stage);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
