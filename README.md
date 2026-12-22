@@ -13,7 +13,7 @@ Plain HTML, CSS and JS. No build step; GitHub Pages serves it as is.
 
 - `portfolio.css`: type, colours, header, case studies, resume
 - `board.css`, `board.js`: the work board, a zoomable map
-- `hobbies.css`, `hobbies.js`: the four small toys around the clock on the Hobbies page
+- `hobbies.css`, `hobbies.js`: the Hobbies page: a day at sea in the look of the opening voyage (it shares `story.css`)
 - `story.css`, `story.js`: the scroll story that opens the home page. `BEATS` at the top sets when each chapter's words come and go, `VOY` how long the voyage about Minji lasts; its cut-out pictures are in `story/`
 - `motion.js`: case study openings, statements that ink in, numbers that count up. Off when a visitor has reduced motion on
 - `pictures.js`: the projects, in order, and every picture on the board with its tags

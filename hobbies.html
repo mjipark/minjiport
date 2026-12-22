@@ -6,24 +6,25 @@
 <meta name="description" content="What Minji Park does off the clock: running, drawing, coffee with friends and photography.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="portfolio.css">
+<link rel="stylesheet" href="story.css">
 <link rel="stylesheet" href="hobbies.css">
 </head>
-<body class="play">
-<header class="top" id="top">
+<body>
+<header class="top over" id="top">
 <a class="me" href="index.html">Minji Park</a>
 <nav aria-label="Main"><a href="index.html#work">Work</a><a href="index.html#about">About</a><a href="resume.html">Resume</a><a href="hobbies.html" aria-current="page">Hobbies</a><a href="index.html#contact">Contact</a></nav>
 </header>
-<main id="day">
-<div id="clock"><i></i><h1>Off the clock</h1></div>
-<section class="hob" id="run"><canvas aria-hidden="true"></canvas>
-<div class="say"><h2>Running</h2><p>A slow, unbothered 5K most mornings. It's when I do my best thinking.</p></div>
-<b id="km" aria-hidden="true">0.0 km</b></section>
-<section class="hob" id="draw"><canvas class="pencil" aria-hidden="true"></canvas><canvas class="colour" aria-hidden="true"></canvas><i id="crayon" aria-hidden="true"></i>
-<div class="say"><h2>Drawing</h2><p>No brief, no client, no undo button. Just color for the sake of it.</p><small>Rub the flowers to color them in.</small></div></section>
-<section class="hob" id="coffee"><button type="button" aria-label="Toss in another idea"></button><div id="cups" aria-hidden="true"></div>
-<div class="say"><h2>Coffee and friends</h2><p>Most of my best ideas get bounced around over coffee before they touch a screen.</p><small>Tap to toss in another idea.</small></div></section>
-<section class="hob" id="photo"><button type="button" aria-label="Take a photo"></button><div id="prints" aria-hidden="true"></div><div id="finder" aria-hidden="true"><i></i></div>
-<div class="say"><h2>Photography</h2><p>Mostly street shots and bad light. The same instinct as design, just slower and quieter.</p><small>Tap to take a picture.</small></div></section>
+<main id="film">
+<h1 class="unseen">Off the clock</h1>
+<div id="s-trip" aria-hidden="true"><div class="fit" id="sky"><i></i><i></i><i></i><i></i></div><div id="sun"></div><b>Running</b><b>Drawing</b><b>Coffee &amp; friends</b><b>Photography</b><div class="wave"><i></i></div><div class="shore"></div><div class="wave"><i></i></div></div>
+<div id="finder" aria-hidden="true"></div>
+<div id="s-mug" aria-hidden="true"></div>
+<div id="s-wave" aria-hidden="true"><div class="wave"><i></i></div></div>
+<section class="beat lite trip"><h2 class="unseen">Running</h2><p>A slow, unbothered 5K most mornings. It's when I do my best thinking.</p></section>
+<section class="beat lite trip"><h2 class="unseen">Drawing</h2><p>No brief, no client, no undo button. Just color for the sake of it.</p></section>
+<section class="beat lite trip"><h2 class="unseen">Coffee and friends</h2><p>Most of my best ideas get bounced around over coffee before they touch a screen.</p></section>
+<section class="beat lite trip"><h2 class="unseen">Photography</h2><p>Mostly street shots and bad light. The same instinct as design, just slower and quieter.</p></section>
+<div id="pick" role="group" aria-label="Choose a hobby"><button type="button">Running</button><button type="button">Drawing</button><button type="button">Coffee</button><button type="button">Photography</button></div>
 </main>
 <script src="hobbies.js"></script>
 </body>
