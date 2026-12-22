@@ -445,6 +445,8 @@ async function start() {
   const mM = new THREE.Matrix4(), mP = new THREE.Matrix4(), vP = new THREE.Vector3(), vS = new THREE.Vector3(), qQ = new THREE.Quaternion();
   let camX = 0;
   function frame() {
+    // scrolled past: stop drawing until the cookie is back on screen
+    if (section.getBoundingClientRect().bottom < 0) { clock.getDelta(); setTimeout(() => requestAnimationFrame(frame), 200); return; }
     const dt = Math.min(clock.getDelta(), 0.05);
     const q = scrollProgress();
     qs += (q - qs) * Math.min(1, dt * (reduceMotion ? 60 : 4));

@@ -1,4 +1,4 @@
-/* Minji's own pictures, parked. To bring them back: copy this folder's pictures.js and pictures/ over moodboard/'s. */
+/* Minji's own pictures, parked. To bring them back: move pictures/ into the main pictures/ folder and add these entries to ../../pictures.js, giving each a project. */
 const SET={
 look:['golden','dark','grey','white','green','blue','round','jagged','grainy','glossy','metallic','illustrated','lettered','sticker'],
 feel:['calm','airy','cosy','rich','raw','playful','nostalgic','in motion'],

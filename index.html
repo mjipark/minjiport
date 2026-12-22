@@ -1,239 +1,92 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Minji Park — Designer &amp; Storyteller</title>
-  <meta name="description" content="Minji Park — designer and storyteller who grew up between Korea and Thailand. Brand, visual design and AI-assisted work.">
-  <link rel="preload" href="fonts/manrope-latin-200-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css">
-  <link rel="stylesheet" href="drop.css">
+<meta charset="utf-8">
+<title>Minji Park, brand &amp; content storyteller</title>
+<meta name="description" content="Minji Park is a brand and content storyteller in Seoul who grew up between Thailand and Korea.">
+<meta name="claude:search" content="Minji Park is a brand and content storyteller in Seoul who grew up between Thailand and Korea. Part of a brand and content portfolio with a zoomable work board, case studies, about, resume and contact pages. Minimal, editorial, pale grey.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="portfolio.css">
+<link rel="stylesheet" href="drop.css">
+<link rel="stylesheet" href="board.css">
 </head>
-
 <body>
+<header class="top" id="top">
+<a class="me" href="index.html">Minji Park</a>
+<nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="resume.html">Resume</a><a href="#contact">Contact</a></nav>
+</header>
+<section class="drop" aria-label="Introduction">
+<div class="drop__stage" id="dropStage">
+<img class="drop__photo" src="images/recipe/cookie.webp" alt="" aria-hidden="true">
+<canvas class="drop__gl" id="dropGl" aria-hidden="true"></canvas>
+<canvas class="drop__fx" id="dropFx" aria-hidden="true"></canvas>
+<button class="drop__hit" id="breakBtn" aria-pressed="false"><span class="sr-only">Break the cookie</span></button>
+<h1 class="say">I tell brand stories that travel across cultures.</h1>
+<a class="see" href="#work">See the work</a>
+<p class="drop__hint label" id="dropHint" aria-live="polite">Tap the cookie</p>
+<p class="drop__cue label" aria-hidden="true">Scroll for more cookies</p>
+</div>
+</section>
 
-  <!-- ============ TOP BAR ============ -->
-  <header class="bar" id="bar">
-    <a href="#top" class="bar__id">
-      <span>Minji Park</span>
-      <span class="bar__muted">Designer &amp; Storyteller</span>
-    </a>
-    <p class="bar__clock" aria-label="Local time in Seoul"><span class="bar__muted">Seoul</span> <span id="clock">--:--:--</span></p>
-    <nav class="bar__nav" aria-label="Main">
-      <a href="#work" data-magnetic>Work</a>
-      <a href="#about" data-magnetic>About</a>
-      <a href="#experience" data-magnetic>Experience</a>
-      <a href="#contact" data-magnetic>Contact</a>
-    </nav>
-  </header>
+<main>
+<section id="work" class="board" aria-label="Work">
+<aside id="tags" aria-label="Search and filter" hidden>
+<div id="find" role="search"><input id="q" type="search" placeholder="Search" aria-label="Search the work" autocomplete="off" spellcheck="false"></div>
+</aside>
+<div id="stage" role="region" aria-label="Work board">
+<div id="world"><svg id="wires" aria-hidden="true"></svg><div id="marks"></div><div id="pics"></div></div>
+<div id="none" hidden><span></span><button>Show everything</button></div>
+</div>
+<aside id="panel" aria-label="Project details" hidden></aside>
+<div id="tools">
+<div id="views" role="group" aria-label="View"><button data-v="map">Map</button><button data-v="grid">Grid</button><button data-v="calendar">Calendar</button></div>
+<button id="filter" aria-expanded="false" aria-controls="tags">Filter</button><button id="clear" hidden>Clear</button>
+<p id="count" role="status"></p>
+<div id="zoom" role="group" aria-label="Zoom"><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit" aria-label="Fit board to screen">Fit</button><button data-z="in" aria-label="Zoom in">+</button></div>
+</div>
+</section>
 
-  <!-- ============ HERO: the cookie drop ============ -->
-  <!-- One photoreal cookie falls onto the page and lands with physics (cookie-drop.js).
-       Touch it and it breaks in two to show the intro. Without WebGL, the photo drops instead. -->
-  <section class="drop" id="top" aria-label="Minji Park">
-    <h1 class="sr-only">Minji Park, designer and storyteller: portfolio</h1>
-    <div class="drop__stage" id="dropStage">
-      <img class="drop__photo" src="images/recipe/cookie.webp" alt="" aria-hidden="true">
-      <canvas class="drop__gl" id="dropGl" aria-hidden="true"></canvas>
-      <canvas class="drop__fx" id="dropFx" aria-hidden="true"></canvas>
-      <button class="drop__hit" id="breakBtn" aria-pressed="false">
-        <span class="sr-only">Break the cookie</span>
-      </button>
-      <p class="drop__hint label" id="dropHint" aria-live="polite">Tap the cookie</p>
-      <p class="drop__cue label" aria-hidden="true">Scroll for more cookies ↓</p>
-    </div>
-  </section>
+<section class="list" aria-label="All projects">
+<a href="hug.html"><h2>H.U.G</h2><p>Making Sogang's largest exchange-student club feel like somewhere you already belong.</p><span>PR Department Head<br>Aug 2025 to Jan 2026</span></a>
+<a href="ohm.html"><h2>Ohm</h2><p>A meditation website that asks visitors to slow down, exhibited at the Art &amp; Technology Conference.</p><span>Team leader<br>2025</span></a>
+<a href="carrot.html"><h2>Carrot</h2><p>What people really feel when Korea's biggest secondhand app gets complicated.</p><span>Consumer research</span></a>
+<a href="eligere.html"><h2>ELIGERE</h2><p>An original stage play about an AI diplomat, told with AI-made music and visuals.</p><span>Story, cast and set design<br>Fall 2024</span></a>
+<a href="luma-reef.html"><h2>LUMA REEF</h2><p>A journal that grows into a living reef. Solo build with the Claude API.</p><span>Concept, design and code</span></a>
+</section>
 
+<section class="about" id="about">
+<h2>I grew up between Thailand and Korea, which taught me to speak to people outside my own frame of reference.</h2>
+<h3>About</h3>
+<div><p>I'm a senior at Sogang University double-majoring in Art &amp; Technology and Computer Science. I started in design, picked up data and AI along the way, and now use both to tell stories that reach people. I'd rather ship visible progress with a team than disappear until something's "final."</p></div>
+<h3>Experience</h3>
+<ol class="rows">
+<li><b>PR Department Head, H.U.G</b><span>Aug 2025 to Jan 2026</span><p>Led the PR team and the club's Instagram: content plan, posting schedule and design style. Ran check-in and welcome logistics for NTU Exchange Club's Korea visit and helped run OIA orientation for incoming exchange students.</p></li>
+<li><b>Member, H.U.G</b><span>Sep 2024 to now</span><p>216 volunteer hours helping exchange students settle into Sogang and life in Korea.</p></li>
+<li><b>Administrative Assistant, Sogang Graduate School of MOT</b><span>Feb to Dec 2026</span><p>Answered inquiries from applicants and students, helped run admissions interviews, graduation and orientations, managed website content, and helped a professor build AI into his daily work with Claude skills and a Claude Project for startup consulting.</p></li>
+<li><b>Research Team Member, S.A.F.E</b><span>Mar 2025 to Jan 2026</span><p>Equity, macroeconomic and company research presented in regular reports, plus card-news content turning research into visual summaries.</p></li>
+</ol>
+<h3>Languages</h3>
+<p>Thai, native. Korean, advanced. English, fluent (TOEIC 880).</p>
+<h3>Tools</h3>
+<p>Photoshop (Adobe Certified, GTQ Level 1), Illustrator, Premiere Pro, Figma, Canva, Notion, Excel, Claude, Python, JavaScript, Three.js. <a href="resume.html">See my resume</a></p>
+</section>
+</main>
 
-  <!-- ============ WORK ============ -->
-  <section class="work" id="work">
-    <div class="work__grid">
+<footer class="contact" id="contact">
+<h2>Let's make something that travels.</h2>
+<p>Open to brand and content marketing internships.</p>
+<p><a class="mail" href="mailto:mj.minjipark@gmail.com">mj.minjipark@gmail.com</a></p>
+<div class="foot"><span>© 2026 Minji Park, Seoul</span><a href="https://linkedin.com/in/minjipark-profile" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/mmm.mj_/" target="_blank" rel="noopener">Instagram</a><a href="hobbies.html">Hobbies</a></div>
+</footer>
 
-      <div class="stack" id="stack">
-
-        <article class="card is-open">
-          <button class="card__head" aria-expanded="true">
-            <span>Ohm</span><span class="card__cat">Team Lead / Web / Exhibition</span>
-          </button>
-          <div class="card__body"><div class="card__inner">
-            <div class="card__media"><img src="images/work/ohm.jpg" alt="Ohm exhibition poster: a meditating figure on rippling water beneath the character 唵"></div>
-            <div class="card__text">
-              <p>A meditation-themed interactive website I led as team leader, exhibited at the Art &amp; Technology
-                Conference (ATC). Two spaces: a watercolor gallery of the team's work and a place where visitors make a wish.</p>
-              <p class="card__links">
-                <a href="https://ohm-official.figma.site/" target="_blank" rel="noopener">Project ↗</a>
-                <a href="https://www.2025atc.com/work/art012?from=gallery" target="_blank" rel="noopener">ATC page ↗</a>
-                <a href="project-2.html">Case study →</a>
-              </p>
-            </div>
-          </div></div>
-        </article>
-
-        <article class="card">
-          <button class="card__head" aria-expanded="false">
-            <span>H.U.G — Fall 2025</span><span class="card__cat">Social / Print / Merch</span>
-          </button>
-          <div class="card__body"><div class="card__inner">
-            <div class="card__media card__media--duo">
-              <img src="images/work/hug-banner.jpg" alt="H.U.G 2025 Fall Instagram banner with an autumn persimmon tree and hanok">
-              <img src="images/work/hug-sticker.png" alt="H.U.G Korea Club sticker design with the Seoul skyline" class="card__sticker">
-            </div>
-            <div class="card__text">
-              <p>As PR Department Head of Sogang's largest exchange-student club, I led the PR team: Instagram content
-                plan, posting schedule and design style, plus promotional materials for events and recruitment.</p>
-            </div>
-          </div></div>
-        </article>
-
-        <article class="card">
-          <button class="card__head" aria-expanded="false">
-            <span>Carrot — UX Research</span><span class="card__cat">Research / Surveys / Interviews</span>
-          </button>
-          <div class="card__body"><div class="card__inner">
-            <div class="card__media card__cover card__cover--carrot"><span>당근</span><small>Where does the app feel complex?</small></div>
-            <div class="card__text">
-              <p>An HCI class study on Carrot (당근마켓)'s usability — offline and online surveys plus user interviews to map
-                where the app feels complex.</p>
-              <p class="card__links"><a href="project-4.html">Case study →</a></p>
-            </div>
-          </div></div>
-        </article>
-
-        <article class="card">
-          <button class="card__head" aria-expanded="false">
-            <span>ELIGERE</span><span class="card__cat">Story / Stage / AI Media</span>
-          </button>
-          <div class="card__body"><div class="card__inner">
-            <div class="card__media card__cover card__cover--eligere"><span>ELIGERE</span><small>2050 · an AI diplomat's choice</small></div>
-            <div class="card__text">
-              <p>An original AI-themed stage play about an AI diplomat's choice — story planning, acting and set design,
-                staged with AI-generated music and visuals.</p>
-              <p class="card__links"><a href="project-5.html">Case study →</a></p>
-            </div>
-          </div></div>
-        </article>
-
-        <article class="card">
-          <button class="card__head" aria-expanded="false">
-            <span>LUMA REEF</span><span class="card__cat">AI / 3D / Web</span>
-          </button>
-          <div class="card__body"><div class="card__inner">
-            <div class="card__media card__cover card__cover--luma"><span>LUMA REEF</span><small>An AI-driven cognitive sanctuary</small><i class="cube" aria-hidden="true"></i></div>
-            <div class="card__text">
-              <p>A journaling app that turns your entries into a living underwater reef — corals bloom and the water's
-                mood shifts with real-time sentiment analysis powered by the Claude API.</p>
-              <p class="card__links">
-                <a href="https://lumareef.vercel.app/" target="_blank" rel="noopener">Live ↗</a>
-                <a href="project-1.html">Case study →</a>
-              </p>
-            </div>
-          </div></div>
-        </article>
-
-      </div>
-
-      <aside class="focus reveal">
-        <p class="label">Areas of focus</p>
-        <ul class="focus__list">
-          <li>Brand &amp; Visual Design</li>
-          <li>Social Content</li>
-          <li>Storytelling</li>
-          <li>UX Research</li>
-          <li>AI Workflows</li>
-          <li>Interactive Web</li>
-        </ul>
-        <p class="focus__note">Selected work, 2024–2026.<br>Click a project to open it.</p>
-      </aside>
-
-    </div>
-  </section>
-
-  <!-- ============ ABOUT ============ -->
-  <section class="about reveal" id="about">
-    <p class="label">About</p>
-    <div class="about__grid">
-      <img src="images/minji-sticker.png" class="about__img" alt="Cutout portrait sticker of Minji">
-      <div>
-        <p class="about__big">I grew up between Thailand and Korea, which taught me to design for people outside my own
-          frame of reference.</p>
-        <p class="about__body">I'm a senior at Sogang University double-majoring in Art &amp; Technology and Computer
-          Science. I started in design, picked up data and AI along the way, and now use both to tell visual stories that
-          reach people. I'd rather ship visible progress with a team than disappear until something's "final."</p>
-        <ul class="chips">
-          <li>Korean — Native</li><li>Thai — Native</li><li>English — Fluent</li>
-          <li>Adobe Certified (Photoshop)</li><li>GTQ Level 1</li><li>TOEIC 880</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ EXPERIENCE ============ -->
-  <section class="exp reveal" id="experience">
-    <p class="label">Experience</p>
-    <ol class="exp__list">
-      <li>
-        <p class="exp__when">Feb — Dec 2026</p>
-        <div>
-          <h3>Administrative Assistant <span>Sogang University, Graduate School of MOT</span></h3>
-          <p>Answered inquiries from applicants and students, helped run admissions interviews, graduation and
-            orientations, managed website content, and helped a professor build AI into his daily work with Claude
-            skills and a Claude Project for startup consulting.</p>
-        </div>
-      </li>
-      <li>
-        <p class="exp__when">Aug 2025 — Jan 2026</p>
-        <div>
-          <h3>PR Department Head <span>H.U.G, Sogang University</span></h3>
-          <p>Led the PR team and the club's Instagram — content plan, posting schedule and design style. Ran check-in and
-            welcome logistics for NTU Exchange Club's Korea visit and helped run OIA orientation for incoming exchange
-            students.</p>
-        </div>
-      </li>
-      <li>
-        <p class="exp__when">Sep 2024 — Now</p>
-        <div>
-          <h3>Member <span>H.U.G, Sogang University</span></h3>
-          <p>216 volunteer hours helping exchange students settle into Sogang and life in Korea.</p>
-        </div>
-      </li>
-      <li>
-        <p class="exp__when">Mar 2025 — Jan 2026</p>
-        <div>
-          <h3>Research Team Member <span>S.A.F.E, Sogang University</span></h3>
-          <p>Equity, macroeconomic and company research presented in regular reports, plus card-news content turning
-            research into visual summaries.</p>
-        </div>
-      </li>
-    </ol>
-
-    <div class="tools">
-      <p class="label">Tools</p>
-      <p>Photoshop · Premiere Pro · Figma · Illustrator · Canva · Notion · Excel · Claude · Python · JavaScript · Three.js</p>
-    </div>
-  </section>
-
-  <!-- ============ CONTACT ============ -->
-  <section class="contact" id="contact">
-    <div class="contact__inner reveal">
-      <p class="label">Contact</p>
-      <h2 class="contact__big">Let's make something<br>that travels.</h2>
-      <p class="contact__sub">Open to brand, marketing and design internships.</p>
-      <a class="contact__mail" href="mailto:mj.minjipark@gmail.com" data-magnetic="0.25">mj.minjipark@gmail.com ↗</a>
-      <p class="contact__links">
-        <a href="https://linkedin.com/in/minjipark-profile" target="_blank" rel="noopener" data-magnetic>LinkedIn</a>
-        <a href="https://www.instagram.com/mmm.mj_/" target="_blank" rel="noopener" data-magnetic>Instagram</a>
-        <a href="hobbies.html" data-magnetic>Hobbies</a>
-      </p>
-    </div>
-    <footer class="foot label">
-      <span>© <span id="year"></span> Minji Park</span>
-      <a href="#top">Back to top ↑</a>
-    </footer>
-  </section>
-
-  <script type="module" src="site.js"></script>
-  <script type="module" src="cookie-drop.js"></script>
+<script src="pictures.js"></script>
+<script src="board.js"></script>
+<script>
+/* the header turns solid once the intro is behind it */
+{const top=document.getElementById('top'),drop=document.querySelector('.drop');
+const tone=()=>top.classList.toggle('solid',drop.getBoundingClientRect().bottom<80);
+addEventListener('scroll',tone,{passive:true});tone()}
+</script>
+<script type="module" src="cookie-drop.js"></script>
 </body>
-
 </html>
