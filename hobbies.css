@@ -1,18 +1,15 @@
-/* Hobbies: the sea, sun and mug of the opening voyage (story.css), with a day going by. */
-#film{margin-top:calc(-1*var(--bar));min-height:520px}
-#sky i{position:absolute;inset:0;background:linear-gradient(#fbe3bd,#f7c08f 70%)}
-#sky i:nth-child(2){background:linear-gradient(#fdf1d6,#fad9a4 70%)}
-#sky i:nth-child(3){background:linear-gradient(#f4b3a6,#f9d3ae 70%)}
-#sky i:nth-child(4){background:linear-gradient(#e58a93,#f6b592 70%)}
-#film .shore{display:none}
-#finder{inset:auto!important;left:0!important;top:0!important;--c:#fff;--b:2px;--k:20%;--h:linear-gradient(var(--c),var(--c));background:var(--h) 0 0/var(--k) var(--b),var(--h) 0 0/var(--b) var(--k),var(--h) 100% 0/var(--k) var(--b),var(--h) 100% 0/var(--b) var(--k),var(--h) 0 100%/var(--k) var(--b),var(--h) 0 100%/var(--b) var(--k),var(--h) 100% 100%/var(--k) var(--b),var(--h) 100% 100%/var(--b) var(--k);background-repeat:no-repeat}
-#finder::after{content:"";position:absolute;inset:0;background:#fff;opacity:var(--flash,0)}
-#film .pencil{filter:grayscale(1) contrast(.8) brightness(1.1);opacity:.6}
-#film .trip{padding-top:77svh!important}
-#pick{inset:auto 0 0!important;display:flex;justify-content:center;gap:clamp(6px,2vw,28px);padding:0 12px 14px;color:#fbf7ee}
-#pick button{appearance:none;border:0;background:none;color:inherit;font:inherit;font-size:15px;height:44px;padding:0 8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#pick button:hover,#pick [aria-pressed=true]{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1.5px}
-#pick button:focus-visible{outline-color:#fbf7ee;outline-offset:-4px}
-.unseen{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-aspect-ratio:1/1){#film .trip{padding-top:74svh!important}}
-html:not(.js) #film #pick{display:none}
+/* Hobbies: four words that act out what they say (hobbies.js). */
+.off{padding:clamp(28px,3.4vw,52px) var(--pad) clamp(40px,6vw,88px);overflow:clip}
+.off h1{font-size:17px;font-weight:400;letter-spacing:0;line-height:1.5;color:var(--soft);margin-bottom:clamp(20px,2.4vw,36px)}
+.off section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:6px 40px;align-items:center;min-height:clamp(132px,18.6svh,220px);border-top:1px solid var(--line)}
+.off section:last-child{border-bottom:1px solid var(--line)}
+.off h2{position:relative;justify-self:start;font-size:clamp(56px,min(9vw,14.6svh),150px);line-height:1.15;white-space:nowrap;padding-right:.08em}
+.off p{color:var(--soft);font-size:16px;line-height:1.5;text-wrap:pretty}
+.off h2 i{display:inline-block;font-style:normal;transform-origin:50% 85%}
+.idea,.frame{position:absolute;left:0;top:0;pointer-events:none;opacity:0}
+.idea{width:.15em;height:.15em;border-radius:50%;background:#ee6640}
+.frame{inset:.02em -.1em -.02em;--h:linear-gradient(#ee6640,#ee6640);background:var(--h) 0 0/.2em 2px,var(--h) 0 0/2px .2em,var(--h) 100% 0/.2em 2px,var(--h) 100% 0/2px .2em,var(--h) 0 100%/.2em 2px,var(--h) 0 100%/2px .2em,var(--h) 100% 100%/.2em 2px,var(--h) 100% 100%/2px .2em;background-repeat:no-repeat}
+@media(max-width:920px){
+.off section{grid-template-columns:minmax(0,1fr);align-content:center;padding:18px 0 22px;min-height:0}
+.off h2{font-size:clamp(40px,13.2vw,104px)}
+}
