@@ -1,0 +1,43 @@
+/* Experience: a line down the middle, entries left and right of it. Screen only; print keeps the one-page resume. */
+@media screen{
+.cv{max-width:1080px;position:relative}
+.cv>h1,.cv>p{text-align:center}
+.cv section{display:block;border:0;padding:0;margin:0}
+.line{position:absolute;left:50%;top:var(--from,250px);bottom:88px;width:1px;background:var(--line)}
+.line::after{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleY(var(--p,1));transform-origin:top}
+.cv h2{position:relative;width:max-content;margin:0 auto;padding:10px 0;background:var(--bg);color:var(--ink);font-size:clamp(24px,2.4vw,32px);font-weight:300;letter-spacing:-.04em;line-height:1.2}
+.cv section{padding-top:56px}
+.cv .rows{padding:44px 0 0;display:block}
+.cv .rows>li,.cv .rows>li:last-child{display:block;position:relative;width:50%;padding:0 clamp(32px,5vw,72px) 0 0;margin:0 0 44px;border:0}
+.cv .rows>li.r{margin-left:50%;padding:0 0 0 clamp(32px,5vw,72px)}
+/* the next entry starts beside the picture before it, on the other side */
+.cv .rows>li:has(.slot)+li{margin-top:-150px}
+.cv .rows>li::before{content:"";position:absolute;top:12px;right:0;width:clamp(16px,3vw,44px);height:1px;background:var(--ink)}
+.cv .rows>li.r::before{right:auto;left:0}
+.cv .rows b{display:block;font-size:19px;line-height:1.3}
+.cv .rows span{display:block;margin-top:3px}
+.cv .rows p{margin-top:8px;max-width:none}
+.slot{margin:18px 0 0;aspect-ratio:3/2;overflow:hidden;display:grid;place-items:center}
+.slot img{width:100%;height:100%;object-fit:cover;display:block}
+.slot:empty{border:1px dashed #a9abb0;color:var(--soft)}
+.slot:empty::before{content:"Picture";font-size:15px}
+.logos{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:18px 26px;max-width:400px}
+.cv .rows .logos li{width:72px;height:72px;border-radius:17px;background:#fff;display:grid;grid-template-columns:none;gap:0;place-content:center;box-shadow:0 10px 22px -12px #15161759;border:0;padding:0;animation:float 5.6s ease-in-out infinite alternate}
+.logos img{width:38px;height:38px;display:block;transition:scale .3s}.logos li:hover img{scale:1.18}
+.cv .rows .logos li:nth-child(3n+2){animation-duration:6.8s;animation-delay:-3s;margin-top:14px}
+.cv .rows .logos li:nth-child(3n){animation-duration:7.7s;animation-delay:-5.2s;margin-top:-4px}
+@keyframes float{from{transform:translateY(-7px) rotate(-3deg)}to{transform:translateY(8px) rotate(3deg)}}
+.js .rows>li:not(.in){opacity:0;translate:0 26px}
+.js .rows>li{transition:opacity .7s,translate .9s cubic-bezier(.2,.7,.2,1)}
+}
+@media screen and (max-width:760px){
+.cv>h1,.cv>p{text-align:left}
+.line{left:var(--pad)}
+.cv h2{margin:0;padding:8px 0}
+.cv .rows{padding-top:20px}
+.cv .rows>li,.cv .rows>li:last-child,.cv .rows>li.r{width:auto;margin:0 0 40px;padding:0 0 0 28px}
+.cv .rows>li:has(.slot)+li{margin-top:0}
+.cv .rows>li::before{right:auto;left:0;width:16px}
+.logos{justify-content:flex-start;gap:16px 14px}.cv .rows .logos li{width:58px;height:58px}.logos img{width:32px;height:32px}
+}
+@media(prefers-reduced-motion:reduce){.cv .rows .logos li{animation:none}}

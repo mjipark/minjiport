@@ -11,6 +11,7 @@ Plain HTML, CSS and JS. No build step; GitHub Pages serves it as is.
 
 ## Shared files
 
+- `experience.css`, `experience.js`: the Experience timeline. To add a picture, put `<img src="pictures/NAME.jpg" alt="what it shows">` inside an empty `<figure class="slot">`. Tool logos are in `pictures/logos/` (Simple Icons, CC0; the logos belong to their owners)
 - `portfolio.css`: type, colours, header, case studies, experience
 - `board.css`, `board.js`: the work board, a zoomable map
 - `hobbies.css`, `hobbies.js`: the Hobbies page: cut-out objects drift around four names and gather by the one you point at. The list `THINGS` holds the pictures (`pictures/cut-*.webp`, Smithsonian Open Access, CC0)
