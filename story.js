@@ -105,4 +105,8 @@ document.addEventListener('click',e=>{
   el.scrollIntoView({behavior:Math.abs(el.getBoundingClientRect().top)>innerHeight*2?'instant':'auto'});history.replaceState(null,'',a.getAttribute('href'))
 });
 render(cur*LEN);wake();
+/* opened on a link such as #about: line up again once the lettering has loaded, unless the reader has moved */
+if(location.hash.length>1){let moved=false;for(const n of ['wheel','touchstart','keydown','pointerdown'])addEventListener(n,()=>moved=true,{once:true,passive:true});
+  const line=()=>{if(!moved)document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'})};
+  document.fonts.ready.then(()=>requestAnimationFrame(line));addEventListener('load',()=>document.fonts.ready.then(line))}
 }
