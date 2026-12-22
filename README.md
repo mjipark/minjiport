@@ -17,7 +17,6 @@ Plain HTML, CSS and JS. No build step; GitHub Pages serves it as is.
 
 ## Before sharing
 
-- Everything inside `<mark>` (highlighted yellow) is made-up sample copy. Replace it and delete the tag. To find what is left: `grep -c "<mark>" *.html`
 - The pictures are stand-ins from Smithsonian Open Access (CC0).
 - Minji's own pictures are parked in `saved/minji/`.
 
