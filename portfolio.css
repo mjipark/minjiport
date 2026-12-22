@@ -2,8 +2,7 @@
 @font-face{font-family:Manrope;font-weight:300;font-display:swap;src:url(fonts/manrope-latin-300-normal.woff2) format("woff2")}
 @font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Manrope;font-weight:600;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format("woff2")}
-:root{color-scheme:light;--bg:#ececee;--ink:#151617;--soft:#5d5f64;--line:#d0d1d5;--wire:#a3a5ab;--bar:72px;--pad:clamp(16px,2.6vw,40px);
---paper:var(--bg);--muted:var(--soft);--ease:cubic-bezier(.2,.7,.2,1)}
+:root{color-scheme:light;--bg:#ececee;--ink:#151617;--soft:#5d5f64;--line:#d0d1d5;--wire:#a3a5ab;--bar:72px;--pad:clamp(16px,2.6vw,40px)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:var(--bar)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Manrope,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -13,23 +12,20 @@ a:hover{text-decoration-thickness:2px}
 [hidden]{display:none!important}
 h1,h2,h3,p{margin:0}
 h1,h2{font-weight:300;letter-spacing:-.045em;line-height:1.05;text-wrap:balance}
-.label{font-size:15px}
 
 .top{position:sticky;top:0;z-index:20;height:var(--bar);padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;gap:20px}
-.top.solid,.inner .top{background:var(--bg)}
-.inner .top{border-bottom:1px solid var(--line)}
+.top{background:var(--bg)}
+.top{border-bottom:1px solid var(--line)}
 .top a{text-decoration:none}
 .me{font-weight:300;font-size:28px;letter-spacing:-.045em;line-height:1;white-space:nowrap}
 .top nav{display:flex;gap:clamp(16px,2.4vw,32px)}
 .top nav a{display:flex;align-items:center;height:44px;font-size:16px}
 .top nav a:hover,.top nav [aria-current]{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:1.5px}
 
-/* intro: the cookie, with the one line everything else supports */
-.drop{margin-top:calc(var(--bar)*-1);height:190vh}
-.say{position:absolute;z-index:4;left:var(--pad);bottom:clamp(24px,4vh,44px);width:min(9.2em,calc(100% - var(--pad)*2));font-size:clamp(32px,3.5vw,52px);transition:opacity .5s;pointer-events:none}
-.see{position:absolute;z-index:5;right:var(--pad);bottom:clamp(24px,4vh,44px);display:flex;align-items:center;height:48px;padding:0 22px;background:var(--ink);color:var(--bg);text-decoration:none;font-size:16px}
-.see:hover{text-decoration:underline}
-.is-full .say{opacity:0}
+/* home: the one line everything else supports, with the work board filling the rest of the first screen */
+.first{display:flex;flex-direction:column;min-height:calc(100svh - var(--bar))}
+.say{padding:clamp(26px,3.4vw,52px) var(--pad) clamp(24px,3vw,46px);font-size:clamp(38px,4.7vw,92px)}
+.first .board{flex:1 0 auto;height:520px}
 
 .list{padding:clamp(48px,7vw,104px) var(--pad)}
 .list a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,3fr);gap:6px 32px;align-items:baseline;padding:20px 0 24px;border-top:1px solid var(--line);text-decoration:none}
@@ -92,8 +88,6 @@ mark{background:#ffe27a;color:inherit;padding:0 .12em;box-decoration-break:clone
 
 @media(max-width:760px){
 .top{gap:12px}.me{font-size:22px}.top nav{gap:14px}.top nav a{font-size:15px}
-.say{bottom:auto;top:calc(var(--bar) + 12px);font-size:34px}.see{right:auto;left:var(--pad)}
-.drop .drop__hint{bottom:calc(clamp(24px,4vh,44px) + 60px)}.drop .drop__cue{display:none}
 .list a,.about,.case>header,.part,.cv section{grid-template-columns:minmax(0,1fr)}
 .pics{flex-wrap:wrap;align-items:flex-end}.pics div{flex:0 0 calc(50% - 6px)}
 }
